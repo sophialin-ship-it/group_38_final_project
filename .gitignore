@@ -1,3 +1,5 @@
 .DS_Store
 __pycache__/
 .venv/
+clean_midi.tar.gz
+clean_midi.tar

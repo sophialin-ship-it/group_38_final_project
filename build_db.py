@@ -5,6 +5,7 @@
 import os
 import json
 import statistics
+from chroma import events_to_chroma, save_chroma_db, FPS
 
 
 def skyline(onsets, chord_window=0.05, bass_cut=12, max_notes=3000):
@@ -38,24 +39,29 @@ def skyline(onsets, chord_window=0.05, bass_cut=12, max_notes=3000):
     return melody[:max_notes]
 
 
-def extract_melody_from_midi(midi_path, **kw):
+def read_events(midi_path):
+    """讀 MIDI -> [(開始秒, 結束秒, 音高, 力度), ...] (所有非打擊樂器的音)"""
     import pretty_midi
     try:
         pm = pretty_midi.PrettyMIDI(midi_path)
     except Exception as e:
         print(f"[警告] 無法讀取 {midi_path}: {e}")
         return []
-    onsets = [(n.start, n.pitch)
-              for inst in pm.instruments if not inst.is_drum
-              for n in inst.notes]
-    return skyline(onsets, **kw) if onsets else []
+    return [(n.start, n.end, n.pitch, n.velocity)
+            for inst in pm.instruments if not inst.is_drum
+            for n in inst.notes]
+
+
+def extract_melody_from_midi(midi_path, **kw):
+    events = read_events(midi_path)
+    return skyline([(s, p) for s, e, p, v in events], **kw) if events else []
 
 
 def notes_to_intervals(notes):
     return [notes[i] - notes[i - 1] for i in range(1, len(notes))]
 
 
-def build_database(midi_folder="鋼琴曲庫", output_file="database.json"):
+def build_database(midi_folder="鋼琴曲庫", output_file="database.json", chroma_file="chroma.npz"):
     if not os.path.isdir(midi_folder):
         print(f"[錯誤] 找不到 '{midi_folder}' 資料夾，請確認路徑")
         return
@@ -63,19 +69,22 @@ def build_database(midi_folder="鋼琴曲庫", output_file="database.json"):
                    if f.lower().endswith((".mid", ".midi")))
     print(f"找到 {len(files)} 個 MIDI 檔，開始建立資料庫...")
 
-    db = {}
+    db, cdb = {}, {}
     for file in files:
         name = os.path.splitext(file)[0]
-        notes = extract_melody_from_midi(os.path.join(midi_folder, file))
+        events = read_events(os.path.join(midi_folder, file))
+        notes = skyline([(s, p) for s, e, p, v in events]) if events else []
         if len(notes) >= 10:
             db[name] = {"notes": notes, "intervals": notes_to_intervals(notes)}
-            print(f"  OK  {name}: {len(notes)} 個音")
+            cdb[name] = events_to_chroma(events)          # 給「播放歌曲」比對用
+            print(f"  OK  {name}: 旋律 {len(notes)} 個音, 全曲 {len(cdb[name]) / FPS:.0f} 秒")
         else:
             print(f"  略過 {name}: 有效音符太少")
 
     with open(output_file, "w", encoding="utf-8") as f:
         json.dump(db, f, ensure_ascii=False, indent=2)
-    print(f"完成: {output_file} (共 {len(db)} 首)")
+    save_chroma_db(chroma_file, cdb)
+    print(f"完成: {output_file} 和 {chroma_file} (共 {len(db)} 首)")
 
 
 if __name__ == "__main__":
