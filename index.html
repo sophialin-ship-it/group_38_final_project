@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>符號化旋律檢索 - 模式選擇與輸入</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; }
+    .hidden { display: none !important; }
+    
+    /* 第一步：模式選擇卡片 */
+    .mode-select { display: flex; gap: 20px; margin-top: 30px; }
+    .mode-card {
+      flex: 1; padding: 30px 20px; border: 2px solid #cbd5e1; border-radius: 12px;
+      text-align: center; cursor: pointer; background: #f8fafc; transition: 0.2s;
+    }
+    .mode-card:hover { border-color: #0284c7; background: #e0f2fe; transform: translateY(-2px); }
+    .mode-card h3 { margin: 10px 0 5px; }
+
+    /* 第二步：虛擬鋼琴樣式 */
+    .piano { display: flex; gap: 4px; margin: 20px 0; }
+    .key { padding: 30px 15px; border: 1px solid #333; cursor: pointer; background: #fff; border-radius: 4px; font-weight: bold; }
+    .key.black { background: #222; color: #fff; padding: 20px 10px; height: 80px; }
+    .key:active { background: #ddd; }
+
+    /* 第二步：麥克風錄音區樣式 */
+    .mic-box { padding: 30px; border: 2px dashed #94a3b8; border-radius: 12px; text-align: center; margin: 20px 0; background: #f8fafc; }
+    .mic-btn-large { padding: 15px 30px; font-size: 18px; border-radius: 50px; border: none; background: #0284c7; color: white; cursor: pointer; }
+    .mic-btn-large.recording { background: #dc2626; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+    /* 共用：已輸入音符顯示與操作區 */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 45px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin: 15px 0; background: #fff; }
+    .chip { background: #e0f2fe; border: 1px solid #0284c7; padding: 5px 12px; border-radius: 16px; cursor: pointer; font-weight: bold; }
+    .chip:hover { background: #fecaca; border-color: #dc2626; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    button.action { padding: 10px 16px; font-size: 15px; cursor: pointer; margin-right: 8px; border-radius: 6px; border: 1px solid #94a3b8; background: #fff; }
+    button.primary { background: #0284c7; color: white; border: none; }
+  </style>
+</head>
+<body>
+  <h2>符號化旋律檢索系統</h2>
+
+  <!-- ================= 畫面一：模式選擇入口 ================= -->
+  <div id="view-home">
+    <p>請選擇您偏好的旋律輸入方式：</p>
+    <div class="mode-select">
+      <div class="mode-card" id="choose-keyboard">
+        <div style="font-size: 40px;">🎹</div>
+        <h3>鍵盤輸入模式</h3>
+        <p style="color: #475569; font-size: 14px;">點擊虛擬鋼琴或使用電腦按鍵，精準輸入不走音</p>
+      </div>
+      <div class="mode-card" id="choose-mic">
+        <div style="font-size: 40px;">🎤</div>
+        <h3>麥克風哼唱模式</h3>
+        <p style="color: #475569; font-size: 14px;">直接哼出腦海旋律，即時轉為可手動修正的音符</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 畫面二：實際輸入與結果區（預設隱藏） ================= -->
+  <div id="view-workspace" class="hidden">
+    <div class="toolbar">
+      <button class="action" id="back-btn">⬅️ 返回重選模式</button>
+      <button class="action" id="switch-mode-btn">🔄 切換至另一種輸入</button>
+    </div>
+
+    <!-- 子區塊 A：虛擬鋼琴鍵盤 -->
+    <div id="section-keyboard" class="hidden">
+      <p>點擊琴鍵或按電腦鍵盤 (A~K) 輸入音符：</p>
+      <div class="piano">
+        <button class="key" data-note="C4" data-midi="60">C4 (A)</button>
+        <button class="key black" data-note="C#4" data-midi="61">C#4 (W)</button>
+        <button class="key" data-note="D4" data-midi="62">D4 (S)</button>
+        <button class="key black" data-note="D#4" data-midi="63">D#4 (E)</button>
+        <button class="key" data-note="E4" data-midi="64">E4 (D)</button>
+        <button class="key" data-note="F4" data-midi="65">F4 (F)</button>
+        <button class="key black" data-note="F#4" data-midi="66">F#4 (T)</button>
+        <button class="key" data-note="G4" data-midi="67">G4 (G)</button>
+        <button class="key black" data-note="G#4" data-midi="68">G#4 (Y)</button>
+        <button class="key" data-note="A4" data-midi="69">A4 (H)</button>
+        <button class="key black" data-note="A#4" data-midi="70">A#4 (U)</button>
+        <button class="key" data-note="B4" data-midi="71">B4 (J)</button>
+        <button class="key" data-note="C5" data-midi="72">C5 (K)</button>
+      </div>
+    </div>
+
+    <!-- 子區塊 B：麥克風錄音區 -->
+    <div id="section-mic" class="hidden">
+      <div class="mic-box">
+        <p id="mic-status">點擊下方按鈕開始哼唱旋律（每個音請停留約 0.2 秒）</p>
+        <button class="mic-btn-large" id="mic-btn">🎤 開始錄音哼唱</button>
+      </div>
+    </div>
+
+    <!-- 共用區：已輸入音符（兩種模式共用同一份陣列，方便互相補充修正） -->
+    <h4>已擷取音符序列（點擊標籤可刪除單一錯音）：</h4>
+    <div class="chips" id="note-chips"></div>
+
+    <div>
+      <button class="action" id="clear-btn">🗑️ 清空全部</button>
+      <button class="action primary" id="search-btn">🔍 送出搜尋</button>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
