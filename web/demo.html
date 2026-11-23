@@ -54,6 +54,9 @@
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   button:disabled { opacity: .5; cursor: default; }
   label { color: var(--muted); font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+  input[type=number] { font: inherit; width: 84px; border-radius: 8px; border: 1px solid var(--line);
+                       background: var(--card); color: var(--ink); padding: 5px 8px; }
+  input[type=file] { font: inherit; max-width: 100%; color: var(--muted); }
   .status { color: var(--muted); font-size: 14px; min-height: 22px; margin-top: 10px; }
   .status.err { color: var(--accent); }
 
@@ -66,13 +69,53 @@
   .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 4px; overflow: hidden; }
   .bar > i { display: block; height: 100%; background: var(--accent); }
   .pct { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* 首頁: 選擇模式 */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 560px) { .modes { grid-template-columns: 1fr; } }
+  .mode-card { text-align: left; padding: 26px 22px; border-radius: 14px; border: 1px solid var(--line);
+               background: var(--card); color: var(--ink); display: flex; flex-direction: column; gap: 6px;
+               cursor: pointer; font: inherit; }
+  .mode-card:hover, .mode-card:focus-visible { border-color: var(--accent); background: var(--accent-soft); outline: none; }
+  .mode-icon { font-size: 38px; line-height: 1.2; }
+  .mode-title { font-size: 20px; font-weight: 600; }
+  .mode-desc { color: var(--muted); font-size: 14px; }
+  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .tab { border: 0; border-radius: 0; background: transparent; padding: 7px 16px; color: var(--muted); }
+  .tab + .tab { border-left: 1px solid var(--line); }
+  .tab.active { background: var(--accent); color: #fff; }
+  @media (max-width: 560px) { .topbar { flex-wrap: wrap; } .tab { padding: 7px 10px; font-size: 14px; } }
 </style>
 </head>
 <body>
 <main>
   <h1>音樂辨識找歌</h1>
-  <p class="sub">彈幾個音 (或哼唱 / 彈給麥克風聽)，從曲庫找出最像的歌。</p>
+  <p class="sub">選擇一種方式，從曲庫找出最像的歌。</p>
 
+  <div id="view-home">
+    <div class="modes">
+      <button class="mode-card" id="go-keys" type="button">
+        <span class="mode-icon">🎹</span>
+        <span class="mode-title">琴鍵模式</span>
+        <span class="mode-desc">用畫面上的琴鍵或電腦鍵盤，彈幾個音找歌</span>
+      </button>
+      <button class="mode-card" id="go-audio" type="button">
+        <span class="mode-icon">🎤</span>
+        <span class="mode-title">麥克風 / 上傳音檔</span>
+        <span class="mode-desc">哼唱、播放歌曲給麥克風聽，或上傳音檔並選擇要辨識的秒數</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="view-keys" hidden>
+  <div class="topbar">
+    <button class="back" type="button">← 返回</button>
+    <div class="tabs" role="tablist">
+      <button class="tab" type="button" data-view="keys">🎹 琴鍵模式</button>
+      <button class="tab" type="button" data-view="audio">🎤 麥克風 / 上傳音檔</button>
+    </div>
+  </div>
   <section>
     <h2>鍵盤輸入</h2>
     <div class="row oct">
@@ -91,6 +134,16 @@
     </div>
   </section>
 
+  </div>
+
+  <div id="view-audio" hidden>
+  <div class="topbar">
+    <button class="back" type="button">← 返回</button>
+    <div class="tabs" role="tablist">
+      <button class="tab" type="button" data-view="keys">🎹 琴鍵模式</button>
+      <button class="tab" type="button" data-view="audio">🎤 麥克風 / 上傳音檔</button>
+    </div>
+  </div>
   <section>
     <h2>麥克風輸入</h2>
     <div class="row">
@@ -108,10 +161,44 @@
   </section>
 
   <section>
+    <h2>上傳音檔</h2>
+    <div class="row">
+      <input type="file" id="file-in" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
+    </div>
+    <audio id="file-audio" controls hidden style="width:100%; margin-top:12px"></audio>
+    <div id="file-box" hidden>
+      <div class="row" style="margin-top:12px">
+        <label>從第 <input type="number" id="file-start" min="0" step="0.1" value="0"> 秒</label>
+        <button id="btn-set-start" type="button">起點 = 目前播放位置</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label>到第 <input type="number" id="file-end" min="0" step="0.1" value="12"> 秒</label>
+        <button id="btn-set-end" type="button">終點 = 目前播放位置</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label><input type="radio" name="fkind" value="song" checked> 有伴奏、和弦的歌</label>
+        <label><input type="radio" name="fkind" value="melody"> 單音旋律</label>
+        <label id="fpoly-label" hidden><input type="checkbox" id="fpoly"> 有和弦 (只取最高音)</label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="btn-file-search" class="primary" type="button">用這一段搜尋</button>
+        <button id="btn-file-play" type="button">試聽這一段</button>
+      </div>
+      <p class="hint">可以拉播放條找到想辨識的位置，按「起點 / 終點 = 目前播放位置」填入秒數。一次最長 30 秒，建議選有主旋律、聲音清楚的 10 到 20 秒。</p>
+    </div>
+    <div class="status" id="file-status"></div>
+    <div class="chips" id="file-heard"></div>
+  </section>
+
+  </div>
+
+  <div id="view-results" hidden>
+  <section>
     <h2>最像的歌</h2>
-    <div id="status" class="status">輸入至少 4 個音後會自動搜尋。</div>
+    <div id="status" class="status"></div>
     <div id="results"></div>
   </section>
+  </div>
 </main>
 
 <script>
@@ -170,7 +257,7 @@ $("oct-up").onclick = () => shiftOctave(+1);
 
 /* ---------- 輸入狀態 ---------- */
 let groups = [];       // 每個元素是一組同時按下的音，例如 [64, 67]
-let lastT = 0, timer = null, seq = 0, recording = false;
+let lastT = 0, timer = null, seq = 0, recording = false, discardRec = false;
 let actx = null;
 
 function beep(m) {
@@ -221,7 +308,9 @@ function schedule() { clearTimeout(timer); timer = setTimeout(searchKeys, 300); 
 /* ---------- 呼叫後端 ---------- */
 function setStatus(text, err) { const s = $("status"); s.textContent = text; s.className = "status" + (err ? " err" : ""); }
 
-function showResults(list) {
+// scroll=true: 使用者按了搜尋 / 錄完音 / 按了「用這一段搜尋」時，自動把最像的那首捲到畫面正中間。
+// (琴鍵邊按邊自動搜尋時不捲，免得畫面一直跳走)
+function showResults(list, scroll = false) {
   const box = $("results"); box.replaceChildren();
   list.forEach((r, i) => {
     const row = document.createElement("div"); row.className = "result";
@@ -239,6 +328,10 @@ function showResults(list) {
     const pct = document.createElement("div"); pct.className = "pct"; pct.textContent = r.similarity + "%";
     row.append(rank, mid, pct); box.appendChild(row);
   });
+  if (scroll && box.firstElementChild) {
+    const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => box.firstElementChild.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }));
+  }
 }
 
 async function callApi(url, options) {
@@ -250,7 +343,7 @@ async function callApi(url, options) {
   }
 }
 
-async function searchKeys() {
+async function searchKeys(scroll = false) {
   if (groups.length < 4) {
     setStatus(groups.length ? `再輸入 ${4 - groups.length} 個音就會開始搜尋` : "輸入至少 4 個音後會自動搜尋。");
     return;
@@ -265,18 +358,19 @@ async function searchKeys() {
   if (mine !== seq) return;                                         // 已有更新的搜尋，丟掉舊結果
   if (!data.ok) { setStatus(data.error, true); return; }
   setStatus(`依 ${data.notes.length} 個音比對的結果`);
-  showResults(data.results);
+  showResults(data.results, scroll);
 }
 
-$("btn-search").onclick = () => { clearTimeout(timer); searchKeys(); };
+$("btn-search").onclick = () => { clearTimeout(timer); searchKeys(true); };
 $("btn-back").onclick = () => { groups.pop(); render(); schedule(); };
 $("btn-clear").onclick = () => { groups = []; render(); $("results").replaceChildren(); schedule(); };
 
 document.addEventListener("keydown", e => {
+  if (currentView !== "keys") return;          // 只有琴鍵模式才把電腦鍵盤當琴鍵
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   if (["SELECT", "INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
   if (e.key === "Backspace") { groups.pop(); render(); schedule(); return; }
-  if (e.key === "Enter") { clearTimeout(timer); searchKeys(); return; }
+  if (e.key === "Enter") { clearTimeout(timer); searchKeys(true); return; }
   const k = e.key.toLowerCase();
   if (k === "z") { shiftOctave(-1); return; }
   if (k === "x") { shiftOctave(+1); return; }
@@ -321,6 +415,7 @@ async function startRec() {
   } catch (e) {
     recStatus("無法使用麥克風：請在瀏覽器網址列旁允許麥克風權限。"); return;
   }
+  discardRec = false;
   const secs = +$("rec-secs").value;
   const chunks = [];
   rec = new MediaRecorder(stream);
@@ -343,31 +438,43 @@ function stopRec() {
   if (stream) stream.getTracks().forEach(t => t.stop());
 }
 
+// 把一段單聲道音訊送去後端比對，並顯示結果。麥克風和上傳音檔共用。
+// say: 更新狀態文字的函式；heardBox: 放「偵測到的音符」的容器
+async function runAudioSearch(mono, sr, kind, poly, say, heardBox) {
+  const gen = viewGen;
+  const data = await callApi(`/api/search_audio?sr=${sr}&kind=${kind}&poly=${poly}&top_k=5`, {
+    method: "POST", headers: { "Content-Type": "application/octet-stream" },
+    body: toInt16(mono).buffer
+  });
+  if (gen !== viewGen) return;           // 分析途中切換了模式，結果已不相關
+  if (!data.ok) { say(data.error); return; }
+  const quiet = data.peak < 0.05 ? "　(收到的聲音偏小，建議把音量調大或靠近麥克風)" : "";
+  if (data.kind === "song") {
+    const heard = data.heard_names || [];
+    say(`分析了 ${data.seconds} 秒，已和整首歌的和聲變化比對` +
+        (heard.length ? `；偵測到 ${heard.length} 個音 (最高音，僅供參考)` : "；沒有偵測到明確的單音") + quiet);
+    heard.forEach(n => heardBox.appendChild(chip(n, false)));
+    setStatus("依音訊的和聲變化比對的結果");
+  } else {
+    say(`偵測到 ${data.notes.length} 個音：${quiet}`);
+    data.note_names.forEach(n => heardBox.appendChild(chip(n, false)));
+    setStatus(`依偵測的 ${data.notes.length} 個音比對的結果`);
+    if (data.warning) say(data.warning);
+  }
+  showResults(data.results, true);
+}
+
 async function finishRec(blob) {
+  if (discardRec) {                      // 使用者已經離開這個模式，不分析
+    discardRec = false; recording = false; $("btn-rec").textContent = "開始錄音"; recStatus(""); return;
+  }
   recording = false;
   $("btn-rec").textContent = "開始錄音";
   recStatus("分析中…");
   $("heard").replaceChildren();
   try {
     const { mono, sr } = await decodeToMono(blob);
-    const kind = recKind();
-    const poly = $("poly").checked ? 1 : 0;
-    const data = await callApi(`/api/search_audio?sr=${sr}&kind=${kind}&poly=${poly}&top_k=5`, {
-      method: "POST", headers: { "Content-Type": "application/octet-stream" },
-      body: toInt16(mono).buffer
-    });
-    if (!data.ok) { recStatus(data.error); return; }
-    const quiet = data.peak < 0.05 ? "　(收到的聲音偏小，建議把音量調大或靠近麥克風)" : "";
-    if (data.kind === "song") {
-      recStatus(`錄了 ${data.seconds} 秒，已和整首歌的和聲變化比對${quiet}`);
-      setStatus("依錄音的和聲變化比對的結果");
-    } else {
-      recStatus(`偵測到 ${data.notes.length} 個音：${quiet}`);
-      data.note_names.forEach(n => $("heard").appendChild(chip(n, false)));
-      setStatus(`依麥克風偵測的 ${data.notes.length} 個音比對的結果`);
-      if (data.warning) recStatus(data.warning);
-    }
-    showResults(data.results);
+    await runAudioSearch(mono, sr, recKind(), $("poly").checked ? 1 : 0, recStatus, $("heard"));
   } catch (e) {
     recStatus("錄音解析失敗：" + e.message);
   }
@@ -375,8 +482,124 @@ async function finishRec(blob) {
 
 $("btn-rec").onclick = () => { recording ? stopRec() : startRec(); };
 
-refreshLabels(); scrollToBase(false); syncKind();
+
+/* ---------- 上傳音檔 (可選第幾秒到第幾秒) ---------- */
+const FILE_MAX_SEC = 30;
+let fileData = null, fileUrl = null, segEnd = null;
+const fileStatus = t => { $("file-status").textContent = t; };
+const fileKind = () => document.querySelector('input[name="fkind"]:checked').value;
+document.querySelectorAll('input[name="fkind"]').forEach(r =>
+  r.addEventListener("change", () => { $("fpoly-label").hidden = fileKind() !== "melody"; }));
+
+// 檢查並修正使用者填的起訖秒數。回傳 {s, e, note} 或 {err}
+function computeRange(startVal, endVal, duration, maxSec) {
+  let s = parseFloat(startVal), e = parseFloat(endVal);
+  if (Number.isNaN(s) || Number.isNaN(e)) return { err: "請填入起點和終點的秒數" };
+  s = Math.max(0, s); e = Math.min(duration, e);
+  if (s >= duration) return { err: `起點超過音檔長度 (${duration.toFixed(1)} 秒)` };
+  if (e - s < 1) return { err: "選的範圍太短，至少要 1 秒" };
+  let note = "";
+  if (e - s > maxSec) { e = s + maxSec; note = `範圍太長，已縮短為 ${maxSec} 秒 (到第 ${e.toFixed(1)} 秒)`; }
+  return { s, e, note };
+}
+
+async function decodeFile(file) {
+  let ctx;
+  try { ctx = new AudioContext({ sampleRate: 22050 }); } catch (e) { ctx = new AudioContext(); }
+  const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+  const n = buf.length, ch = buf.numberOfChannels, mono = new Float32Array(n);
+  for (let c = 0; c < ch; c++) {                       // 多聲道平均成單聲道
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < n; i++) mono[i] += d[i] / ch;
+  }
+  const sr = buf.sampleRate; ctx.close();
+  return { mono, sr, duration: n / sr };
+}
+
+$("file-in").addEventListener("change", async ev => {
+  const f = ev.target.files[0];
+  fileData = null; $("file-box").hidden = true; $("file-audio").hidden = true; $("file-heard").replaceChildren();
+  if (!f) { fileStatus(""); return; }
+  fileStatus("讀取並解碼音檔中…");
+  try {
+    fileData = await decodeFile(f);
+  } catch (e) {
+    fileStatus("無法解碼這個檔案，請換成 mp3、wav、m4a 或 ogg 再試。"); return;
+  }
+  if (fileUrl) URL.revokeObjectURL(fileUrl);
+  fileUrl = URL.createObjectURL(f);
+  const au = $("file-audio"); au.src = fileUrl; au.hidden = false;
+  $("file-start").value = 0;
+  $("file-end").value = Math.min(fileData.duration, 12).toFixed(1);
+  $("file-start").max = $("file-end").max = fileData.duration.toFixed(1);
+  $("file-box").hidden = false;
+  const mm = Math.floor(fileData.duration / 60), ss = String(Math.round(fileData.duration % 60)).padStart(2, "0");
+  fileStatus(`已載入：${f.name}，長度 ${mm}:${ss} (${fileData.duration.toFixed(1)} 秒)`);
+});
+
+$("btn-set-start").onclick = () => { $("file-start").value = $("file-audio").currentTime.toFixed(1); };
+$("btn-set-end").onclick = () => { $("file-end").value = $("file-audio").currentTime.toFixed(1); };
+
+$("btn-file-play").onclick = () => {
+  if (!fileData) return;
+  const r = computeRange($("file-start").value, $("file-end").value, fileData.duration, FILE_MAX_SEC);
+  if (r.err) { fileStatus(r.err); return; }
+  const au = $("file-audio"); segEnd = r.e; au.currentTime = r.s; au.play();
+};
+$("file-audio").addEventListener("timeupdate", () => {
+  const au = $("file-audio");
+  if (segEnd !== null && au.currentTime >= segEnd) { au.pause(); segEnd = null; }
+});
+$("file-audio").addEventListener("pause", () => { segEnd = null; });
+
+$("btn-file-search").onclick = async () => {
+  if (!fileData) { fileStatus("請先選擇音檔"); return; }
+  const r = computeRange($("file-start").value, $("file-end").value, fileData.duration, FILE_MAX_SEC);
+  if (r.err) { fileStatus(r.err); return; }
+  if (r.note) { $("file-end").value = r.e.toFixed(1); }
+  const { mono, sr } = fileData;
+  const seg = mono.subarray(Math.floor(r.s * sr), Math.floor(r.e * sr));
+  $("file-heard").replaceChildren();
+  fileStatus(`分析第 ${r.s.toFixed(1)} 到 ${r.e.toFixed(1)} 秒…` + (r.note ? "　" + r.note : ""));
+  $("btn-file-search").disabled = true;
+  try {
+    await runAudioSearch(seg, sr, fileKind(), $("fpoly").checked ? 1 : 0, fileStatus, $("file-heard"));
+  } catch (e) {
+    fileStatus("分析失敗：" + e.message);
+  }
+  $("btn-file-search").disabled = false;
+};
+
+
+/* ---------- 模式切換 (首頁 / 琴鍵模式 / 麥克風與上傳音檔) ---------- */
+let currentView = "home", viewGen = 0;
+const VIEWS = { home: "view-home", keys: "view-keys", audio: "view-audio" };
+const IDLE_TEXT = { keys: "輸入至少 4 個音後會自動搜尋。", audio: "錄音或選好音檔範圍後，結果會顯示在這裡。" };
+const viewFromHash = () => { const v = location.hash.slice(1); return v === "keys" || v === "audio" ? v : "home"; };
+
+function applyView(v) {
+  viewGen++; seq++;                                   // 讓還在跑的舊搜尋失效
+  if (recording && v !== "audio") { discardRec = true; stopRec(); }
+  currentView = v;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === v));
+  Object.entries(VIEWS).forEach(([k, id]) => { $(id).hidden = k !== v; });
+  $("view-results").hidden = v === "home";
+  $("results").replaceChildren();
+  setStatus(IDLE_TEXT[v] || "");
+  if (v === "keys") { refreshLabels(); scrollToBase(false); if (groups.length >= 4) searchKeys(); else render(); }
+  if (v === "audio") { syncKind(); $("heard").replaceChildren(); recStatus(""); $("file-heard").replaceChildren(); }
+  window.scrollTo(0, 0);
+}
+const go = v => { location.hash = v === "home" ? "" : v; };
+$("go-keys").onclick = () => go("keys");
+$("go-audio").onclick = () => go("audio");
+document.querySelectorAll(".back").forEach(b => { b.onclick = () => go("home"); });
+document.querySelectorAll(".tab").forEach(t => { t.onclick = () => go(t.dataset.view); });   // 琴鍵 <-> 麥克風/上傳 直接切換
+window.addEventListener("hashchange", () => applyView(viewFromHash()));
+
+refreshLabels(); syncKind();
 render();
+applyView(viewFromHash());
 </script>
 </body>
 </html>

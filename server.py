@@ -95,7 +95,7 @@ def api_search_audio():
       kind=song   播放歌曲給麥克風聽 (有伴奏、和弦都可以，預設)。需要 chroma.npz，錄 8 秒以上比較準
       kind=melody 單音旋律 (哼唱、單手彈)，先抓出一個個音再比對
       poly=1      (只有 kind=melody) 有和弦時只取最高音
-      gate=音量門檻 (只有 kind=melody，預設 0.02)
+      gate=音量門檻 (預設 0.02；kind=song 時只影響回傳的 heard_notes)
       top_k=1~10
     """
     try:
@@ -133,7 +133,13 @@ def api_search_audio():
                     "cost": r["cost"],
                     "position_sec": round(max(0.0, r["end_sec"] - len(Q) / FPS), 1)}   # 約略對到歌曲的第幾秒
                    for r in found]
-        return jsonify(ok=True, kind="song", seconds=seconds, peak=peak, results=results)
+        # 另外把麥克風聽到的音符也抓出來給前端顯示 (只取最高音，僅供參考，比對仍然用上面的 chroma)
+        try:
+            heard = audio_to_notes(y, sr, rms_gate=gate, polyphonic=True)[:MAX_NOTES]
+        except Exception:
+            heard = []
+        return jsonify(ok=True, kind="song", seconds=seconds, peak=peak, results=results,
+                       heard_notes=heard, heard_names=[midi_name(n) for n in heard])
 
     # 單音旋律 (或找不到 chroma.npz 時的備案)
     notes = audio_to_notes(y, sr, rms_gate=gate, polyphonic=poly)
