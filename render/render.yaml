@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: music-recognition
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: gunicorn server:app --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /healthz
