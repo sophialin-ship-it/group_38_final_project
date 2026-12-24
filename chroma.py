@@ -14,6 +14,7 @@ SUB = 4                      # 每格由 4 個短視窗平均
 FMIN, FMAX = 110.0, 2400.0   # 只看這個頻率範圍 (筆電喇叭 / 麥克風的低音很弱)
 N_HARM = 8                   # 一個音要考慮到第幾個泛音
 TAU = 2.0                    # 鋼琴音量衰減的時間常數 (秒)，含踏板延音
+FEAT_VERSION = 2             # 特徵算法的版本。改了算法，chroma.npz 就要重建 (build_db.py)
 
 
 def _split(pc_float):
@@ -44,14 +45,25 @@ def _pitch_vectors():
 PITCH_VEC = _pitch_vectors()
 
 
+def _unit(x):
+    n = np.linalg.norm(x, axis=1, keepdims=True)
+    return np.where(n > 1e-9, x / np.maximum(n, 1e-9), 0.0)
+
+
 def _finish(ch, valid=None):
-    """壓縮動態 -> 時間平滑 -> 每格正規化成長度 1。靜音的格子變成全 0。"""
+    """
+    壓縮動態 -> 時間平滑 -> 每格正規化成長度 1 -> 扣掉 12 個音名的平均 (拉開對比) -> 再正規化。
+    靜音的格子變成全 0。
+
+    扣掉平均很重要: 真實錄音每個音名都有底噪和共鳴，向量都很「平」，任兩格的餘弦相似度都很高，
+    分不出差異。扣掉平均後，「哪幾個音名特別強」才是比對的重點 (等於比相關係數)。
+    """
     ch = np.sqrt(np.maximum(ch, 0))
     if len(ch) >= 3:
         pad = np.vstack([ch[:1], ch, ch[-1:]])
         ch = 0.25 * pad[:-2] + 0.5 * pad[1:-1] + 0.25 * pad[2:]
-    norm = np.linalg.norm(ch, axis=1, keepdims=True)
-    out = np.where(norm > 1e-9, ch / np.maximum(norm, 1e-9), 0.0)
+    out = _unit(ch)
+    out = _unit(out - out.mean(axis=1, keepdims=True) * (np.linalg.norm(out, axis=1, keepdims=True) > 0))
     if valid is not None:
         out = out * valid[:, None]
     return out.astype(np.float32)
@@ -86,8 +98,23 @@ def events_to_chroma(events):
 
 
 # ---------- 一段聲音 -> chroma ----------
-def audio_to_chroma(y, sr):
-    """y: 單聲道波形 (-1 ~ 1)，sr: 取樣率。回傳 (格數 x 12)。"""
+def estimate_tuning(peaks, pcf_abs):
+    """
+    錄音的音準可能和標準 (A=440) 差幾十分音分 (喇叭、老鋼琴、播放速度)。
+    頻譜尖峰的「半音小數部分」平均偏多少，就是整體偏差 (用圓形平均，因為 +0.5 和 -0.5 其實是同一點)。
+    回傳偏差 (單位: 半音，範圍 -0.5 ~ 0.5)。
+    """
+    w = peaks.sum(axis=0)
+    w = np.where(w > np.percentile(w, 90), w, 0.0)          # 只看最強的 10% 頻率
+    if w.sum() <= 0:
+        return 0.0
+    ang = 2 * np.pi * (pcf_abs - np.round(pcf_abs))
+    z = np.sum(w * np.exp(1j * ang))
+    return float(np.angle(z) / (2 * np.pi)) if abs(z) > 0.25 * w.sum() else 0.0
+
+
+def audio_to_chroma(y, sr, tune=True):
+    """y: 單聲道波形 (-1 ~ 1)，sr: 取樣率。回傳 (格數 x 12)。tune=True 會先校正整體音準。"""
     y = np.asarray(y, dtype=np.float64)
     if y.ndim > 1:
         y = y.mean(axis=1)
@@ -112,7 +139,10 @@ def audio_to_chroma(y, sr):
     peaks = np.maximum(0.0, S / (local + 1e-9) - 1.0)
 
     # 頻率 -> 12 個音名
-    pcf = (69 + 12 * np.log2(fb / 440.0)) % 12
+    pcf_abs = 69 + 12 * np.log2(fb / 440.0)
+    if tune:
+        pcf_abs = pcf_abs - estimate_tuning(peaks, pcf_abs)
+    pcf = pcf_abs % 12
     lo, hi, wl, wh = _split(pcf)
     W = np.zeros((len(fb), 12))
     W[np.arange(len(fb)), lo] += wl
@@ -129,46 +159,129 @@ def audio_to_chroma(y, sr):
 
 
 # ---------- 比對 ----------
-def dtw_cost(Q, S, pen=0.2):
+def dtw_align(Q, S, pen=0.35):
     """
     Q: 查詢 (n x 12)，S: 整首歌 (m x 12)。
     找 S 裡「任何一段」，使 Q 與它對齊的平均成本最小。速度差在 0.5 ~ 2 倍之內都容許。
-    回傳 (平均成本, 對到的結束格數)。成本 0 = 完全一樣，越小越像。
+    回傳 (平均成本, 對到的結束格, 對到的起始格, 每個結束位置的成本陣列)。成本 0 = 完全一樣，越小越像。
     """
     n, m = len(Q), len(S)
     if n < 2 or m < 3:
-        return 1.0, 0
+        return 1.0, 0, 0, np.ones(max(m, 1))
     C = 1.0 - Q @ S.T
     INF = 1e9
     D = np.full((n, m), INF)
+    St = np.zeros((n, m), dtype=np.int32)           # 每個位置的路徑是從歌曲的哪一格開始的
     D[0] = C[0]
+    St[0] = np.arange(m)
     for i in range(1, n):
         best = np.full(m, INF)
+        bst = np.zeros(m, dtype=np.int32)
         best[1:] = D[i - 1, :-1]                                   # 一樣快
-        best[2:] = np.minimum(best[2:], D[i - 1, :-2] + pen)       # 歌曲比錄音快
+        bst[1:] = St[i - 1, :-1]
+        c2 = D[i - 1, :-2] + pen                                   # 歌曲比錄音快
+        use = c2 < best[2:]
+        best[2:] = np.where(use, c2, best[2:])
+        bst[2:] = np.where(use, St[i - 1, :-2], bst[2:])
         if i >= 2:
-            best[1:] = np.minimum(best[1:], D[i - 2, :-1] + pen)   # 歌曲比錄音慢
+            c3 = D[i - 2, :-1] + pen                               # 歌曲比錄音慢
+            use = c3 < best[1:]
+            best[1:] = np.where(use, c3, best[1:])
+            bst[1:] = np.where(use, St[i - 2, :-1], bst[1:])
         D[i] = C[i] + best
-    j = int(np.argmin(D[n - 1]))
-    return float(D[n - 1, j] / n), j
+        St[i] = bst
+    last = D[n - 1] / n
+    j = int(np.argmin(last))
+    return float(last[j]), j, int(St[n - 1, j]), last
 
 
-def search_chroma(Q, chroma_db, top_k=5):
-    """chroma_db: {歌名: (m x 12 陣列)}。回傳 [{'song', 'cost', 'similarity'}...]，越像越前面。"""
+def dtw_cost(Q, S, pen=0.35):
+    """只要成本時用: 回傳 (平均成本, 對到的結束格)"""
+    c, j, _, _ = dtw_align(Q, S, pen)
+    return c, j
+
+
+PART_BIAS = 0.06     # 聲部比整首「差一點點」也算聲部 (殘響會讓單一樂器聽起來像合奏)
+
+
+def search_chroma(Q, chroma_db, top_k=5, parts_db=None, bias=PART_BIAS):
+    """
+    chroma_db: {歌名: (m x 12)}；parts_db: {歌名: {聲部名: (m x 12)}} (多聲部的曲子才有，可省略)。
+    回傳 [{'song', 'cost', 'start_sec', 'end_sec', 'part', 'parts'}...]，越像越前面。
+      - 有聲部資料的曲子：整首 (所有樂器合在一起) 和每個聲部都當候選，取最像的當這首歌的成本。
+      - part: 最像的是某個聲部 -> 聲部名稱；最像的是整首 -> None (合奏 / 多個聲部一起)。
+      - parts: 每個聲部各自的相似度。
+      - start_sec / end_sec: 錄音對到歌曲的哪一段 (秒)。
+    """
     out = []
     for name, S in chroma_db.items():
-        c, j = dtw_cost(Q, S)
-        out.append({"song": name, "cost": round(c, 4), "end_sec": round(j / FPS, 1)})
+        cost, j, j0, _ = dtw_align(Q, S)
+        row = {"song": name, "cost": cost, "start_sec": j0 / FPS, "end_sec": (j + 1) / FPS}
+        parts = (parts_db or {}).get(name)
+        if parts:
+            scored = []
+            for p, PS in parts.items():
+                pc, pj, pj0, _ = dtw_align(Q, PS)
+                scored.append((p, pc, pj, pj0))
+            scored.sort(key=lambda x: x[1])
+            bp, bc, bj, bj0 = scored[0]
+            row["parts"] = [{"part": p, "similarity": round(max(0.0, 1.0 - cc) * 100, 1)} for p, cc, _, _ in scored]
+            row["part"] = bp if bc - bias < cost else None
+            if bc < cost:
+                row["cost"], row["start_sec"], row["end_sec"] = bc, bj0 / FPS, (bj + 1) / FPS
+        row["cost"] = round(float(row["cost"]), 4)
+        row["start_sec"] = round(float(row["start_sec"]), 1)
+        row["end_sec"] = round(float(row["end_sec"]), 1)
+        out.append(row)
     out.sort(key=lambda r: r["cost"])
     return out[:top_k] if top_k else out
 
 
-def save_chroma_db(path, chroma_db):
+_SEP = "\x1f"
+
+
+def _quant(a):
+    """每格是長度 1 的向量，值在 -1 ~ 1 之間。存成 8 位整數，檔案縮到約 1/4，誤差不到 0.4%，比對結果不變"""
+    return np.round(np.clip(a, -1, 1) * 127).astype(np.int8)
+
+
+def _dequant(a):
+    return a.astype(np.float32) / 127.0 if a.dtype == np.int8 else a
+
+
+def save_chroma_db(path, chroma_db, parts_db=None):
+    """chroma_db: {歌名: 陣列}；parts_db: {歌名: {聲部名: 陣列}} (多聲部的曲子才有)"""
     names = list(chroma_db.keys())
-    arrays = {f"c{i}": chroma_db[n] for i, n in enumerate(names)}
-    np.savez_compressed(path, names=np.array(names), **arrays)
+    arrays = {f"c{i}": _quant(chroma_db[n]) for i, n in enumerate(names)}
+    keys = []
+    for song, d in (parts_db or {}).items():
+        for part, arr in d.items():
+            arrays[f"p{len(keys)}"] = _quant(arr)
+            keys.append(f"{song}{_SEP}{part}")
+    extra = {"pnames": np.array(keys)} if keys else {}
+    np.savez_compressed(path, names=np.array(names), feat_version=np.array(FEAT_VERSION), **extra, **arrays)
+
+
+def chroma_file_ok(path):
+    """chroma.npz 是不是用目前這版特徵算法建的 (不是的話要重跑 build_db.py)"""
+    try:
+        z = np.load(path, allow_pickle=False)
+        return "feat_version" in z.files and int(z["feat_version"]) == FEAT_VERSION
+    except Exception:
+        return False
 
 
 def load_chroma_db(path):
     z = np.load(path, allow_pickle=False)
-    return {str(n): z[f"c{i}"] for i, n in enumerate(z["names"])}
+    return {str(n): _dequant(z[f"c{i}"]) for i, n in enumerate(z["names"])}
+
+
+def load_parts_chroma(path):
+    """-> {歌名: {聲部名: 陣列}}，沒有多聲部資料就回傳空字典"""
+    z = np.load(path, allow_pickle=False)
+    out = {}
+    if "pnames" in z.files:
+        for i, key in enumerate(z["pnames"]):
+            song, part = str(key).split(_SEP, 1)
+            out.setdefault(song, {})[part] = _dequant(z[f"p{i}"])
+    return out

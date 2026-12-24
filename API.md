@@ -53,6 +53,15 @@ python3 server.py
 
 `similarity` 是 0 ~ 100，越高越像。`distance` 是編輯距離，越小越像。
 
+**多聲部的曲子** (例如弦樂四重奏，MIDI 有好幾個樂器軌道) 的結果還會多兩個欄位：
+
+```json
+{ "song": "Mozart KV464", "similarity": 91.7, "part": "Cello",
+  "parts": [ {"part": "Cello", "similarity": 91.7}, {"part": "Viola", "similarity": 58.3} ] }
+```
+
+`part` 是最像的樂器聲部；`null` 表示最像的是整體 (合奏，或跨聲部的最高音)。`parts` 是每個聲部各自的相似度。單聲部的曲子沒有這兩個欄位。
+
 ### JavaScript 範例
 
 ```js
@@ -103,6 +112,7 @@ const results = await searchNotes(["C4", "C4", "G4", "G4", "A4", "A4", "G4"]);
 }
 ```
 
+多聲部的曲子同樣會有 `part` 和 `parts`：整個合奏一起錄時 `part` 通常是 `null`，只錄單一樂器時會是那個樂器。
 `position_sec` 是錄音大約對到歌曲的第幾秒 (速度不同時只是約略值)，`peak` 是錄音的最大音量 (0 ~ 1)，太小就提醒使用者靠近麥克風。
 `kind=melody` 的回傳跟 `/api/search` 一樣，多 `seconds` 和 `peak`，`note_names` 是偵測到的音。
 

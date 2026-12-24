@@ -11,7 +11,8 @@ from flask import Flask, jsonify, request, send_from_directory
 
 from matcher import load_db, search_song, note_names_to_midi
 from audio_input import audio_to_notes
-from chroma import audio_to_chroma, search_chroma, load_chroma_db, FPS
+from chroma import audio_to_chroma, search_chroma, load_chroma_db, load_parts_chroma, chroma_file_ok
+from playback import Playback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB_DIR = os.path.join(HERE, "web")
@@ -22,7 +23,22 @@ app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # 錄音上傳上限 20MB
 app.json.ensure_ascii = False                          # 回傳的中文不要變成 \uXXXX
 DB = load_db(os.path.join(HERE, "database.json"))      # 啟動時只載入一次
 _chroma_path = os.path.join(HERE, "chroma.npz")
-CHROMA = load_chroma_db(_chroma_path) if os.path.exists(_chroma_path) else {}
+CHROMA_WARNING = None
+if os.path.exists(_chroma_path) and not chroma_file_ok(_chroma_path):
+    CHROMA_WARNING = "chroma.npz 是舊版算法建的，請重新執行 python3 build_db.py (播放歌曲比對暫時停用)"
+    print("[警告] " + CHROMA_WARNING)
+    CHROMA, PARTS = {}, {}
+elif os.path.exists(_chroma_path):
+    CHROMA = load_chroma_db(_chroma_path)
+    PARTS = load_parts_chroma(_chroma_path)       # 多聲部曲子: {歌名: {聲部名: chroma}}
+else:
+    CHROMA, PARTS = {}, {}
+_playback_path = os.path.join(HERE, "playback.npz")
+try:
+    PLAYBACK = Playback(_playback_path) if os.path.exists(_playback_path) else None
+except Exception as e:                                # 檔案壞掉或不是這個版本
+    print(f"[警告] 讀不到 playback.npz ({e})，試聽功能停用，請重新執行 python3 build_db.py")
+    PLAYBACK = None
 
 NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
@@ -41,10 +57,28 @@ def soft_fail(msg):
     return jsonify(ok=False, error=msg)
 
 
+def playable(song):
+    return bool(PLAYBACK) and song in PLAYBACK
+
+
+def add_keyboard_positions(results):
+    """鍵盤 / 單音旋律的結果: 把「比對到旋律的第幾個音」換成歌曲的第幾秒，給試聽用"""
+    for r in results:
+        m = r.pop("match", None)
+        r["playable"] = playable(r["song"])
+        if m and r["playable"]:
+            t = PLAYBACK.melody_time(r["song"], m["part"], m["start_note"])
+            if t is not None:
+                r["start_sec"] = round(max(0.0, t - 0.2), 1)      # 提早一點點，聽得到起音
+                r["playable_part"] = m["part"]
+    return results
+
+
 def run_search(midi, mode, top_k, extra=None):
     results = search_song(midi, db=DB, mode=mode, top_k=top_k)
     if results and "error" in results[0]:
         return soft_fail(results[0]["error"])
+    add_keyboard_positions(results)
     body = dict(ok=True, notes=midi, note_names=[midi_name(n) for n in midi], results=results)
     if extra:
         body.update(extra)
@@ -63,8 +97,9 @@ def cors(resp):
 # ---------- API ----------
 @app.get("/api/songs")
 def api_songs():
-    return jsonify(ok=True, count=len(DB),
-                   songs=[{"song": k, "notes": len(v["notes"])} for k, v in DB.items()])
+    return jsonify(ok=True, count=len(DB), multipart=sum(1 for v in DB.values() if v.get("parts")),
+                   songs=[{"song": k, "notes": len(v["notes"]), "parts": list(v.get("parts", {}))}
+                          for k, v in DB.items()])
 
 
 @app.post("/api/search")
@@ -125,14 +160,24 @@ def api_search_audio():
         if peak < 0.01:
             return soft_fail("幾乎沒有收到聲音，請確認麥克風沒有被靜音，並把喇叭音量調大、靠近麥克風")
         Q = audio_to_chroma(y, sr)
+        loud = np.flatnonzero(np.any(Q, axis=1))
+        if len(loud):
+            Q = Q[loud[0]: loud[-1] + 1]                          # 去掉開頭和結尾的靜音
         if len(Q) < 10 or not np.any(Q):
             return soft_fail("錄音太短或太小聲，播放歌曲請至少錄 8 秒")
-        found = search_chroma(Q, CHROMA, top_k=top_k)
-        results = [{"song": r["song"],
-                    "similarity": round(max(0.0, 1.0 - r["cost"]) * 100, 1),
-                    "cost": r["cost"],
-                    "position_sec": round(max(0.0, r["end_sec"] - len(Q) / FPS), 1)}   # 約略對到歌曲的第幾秒
-                   for r in found]
+        found = search_chroma(Q, CHROMA, top_k=top_k, parts_db=PARTS)
+        results = []
+        for r in found:
+            row = {"song": r["song"],
+                   "similarity": round(max(0.0, 1.0 - r["cost"]) * 100, 1),
+                   "cost": r["cost"],
+                   "start_sec": r["start_sec"], "end_sec": r["end_sec"],   # 錄音對到歌曲的哪一段 (秒)
+                   "position_sec": r["start_sec"],                          # 舊欄位，同 start_sec
+                   "playable": playable(r["song"])}
+            if "parts" in r:                                        # 多聲部: 是哪個樂器 (None = 合奏)
+                row["part"], row["parts"] = r["part"], r["parts"]
+                row["playable_part"] = r["part"]
+            results.append(row)
         return jsonify(ok=True, kind="song", seconds=seconds, peak=peak, results=results)
 
     # 單音旋律 (或找不到 chroma.npz 時的備案)
@@ -141,8 +186,34 @@ def api_search_audio():
         return soft_fail("沒有偵測到音符，請靠近麥克風、大聲一點，或換安靜的地方")
     extra = {"kind": "melody", "seconds": seconds, "peak": peak}
     if kind == "song" and not CHROMA:
-        extra["warning"] = "找不到 chroma.npz，請重新執行 python3 build_db.py，目前改用單音旋律方式比對"
+        extra["warning"] = CHROMA_WARNING or "找不到 chroma.npz，請重新執行 python3 build_db.py，目前改用單音旋律方式比對"
     return run_search(notes[:MAX_NOTES], mode, top_k, extra=extra)
+
+
+@app.get("/api/playback")
+def api_playback():
+    """
+    試聽用: 回傳某首歌從 start 秒起的所有音符，前端用瀏覽器合成聲音播放。
+    query: song=歌名  start=從第幾秒 (預設 0)  part=只要某個聲部 (可省略)  length=最多幾秒 (預設 600)
+    回傳: {"ok": true, "song", "total" (整首歌幾秒), "start", "t": [...], "d": [...], "p": [...], "v": [...]}
+          t=相對 start 的開始秒數，d=長度秒數，p=MIDI 音高，v=力度 0~127
+    """
+    if not PLAYBACK:
+        return soft_fail("伺服器沒有試聽資料 (playback.npz)，請重新執行 python3 build_db.py")
+    song = request.args.get("song", "")
+    if song not in PLAYBACK:
+        return bad_request("找不到這首歌的試聽資料")
+    try:
+        start = max(0.0, float(request.args.get("start", 0)))
+        length = max(1.0, min(1800.0, float(request.args.get("length", 600))))
+    except ValueError:
+        return bad_request("start / length 必須是數字")
+    part = request.args.get("part") or None
+    try:
+        total, ev = PLAYBACK.events(song, start, length, part)
+    except KeyError:
+        return bad_request("這首歌沒有這個聲部")
+    return jsonify(ok=True, song=song, part=part, start=round(start, 2), total=round(total, 1), **ev)
 
 
 # ---------- 網頁 (web/ 資料夾) ----------
@@ -159,12 +230,14 @@ def static_files(filename):
 
 @app.get("/healthz")
 def healthz():
-    return jsonify(ok=True, songs=len(DB), song_matching=bool(CHROMA))
+    return jsonify(ok=True, songs=len(DB), song_matching=bool(CHROMA), playback=bool(PLAYBACK))
 
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))   # 不用 5000: Mac 的 AirPlay 會佔用
-    print(f"曲庫 {len(DB)} 首已載入 (播放歌曲比對: {'可用' if CHROMA else '缺 chroma.npz，請先重跑 build_db.py'})")
+    print(f"曲庫 {len(DB)} 首已載入，其中 {sum(1 for v in DB.values() if v.get('parts'))} 首有多個聲部 "
+          f"(播放歌曲比對: {'可用' if CHROMA else '停用，請先重跑 build_db.py'}；"
+          f"試聽: {'可用' if PLAYBACK else '停用，請先重跑 build_db.py'})")
     print(f"請用瀏覽器打開  http://127.0.0.1:{port}")
     # 在雲端 (有 PORT 環境變數) 要對外開放；在自己電腦上只開給本機
     app.run(host="0.0.0.0" if os.environ.get("PORT") else "127.0.0.1", port=port, debug=False)

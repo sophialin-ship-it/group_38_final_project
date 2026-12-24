@@ -50,7 +50,7 @@ def _graded(diff):
     return np.where(diff == 0, 0.0, np.minimum(1.0, 0.5 + 0.25 * (diff - 1)))
 
 
-def approx_substring_distance(query, target, shifts=(0,), circular=False, skip=0.5):
+def approx_substring_distance(query, target, shifts=(0,), circular=False, skip=0.5, return_end=False):
     """
     半全域編輯距離: query 整段對到 target 的任意子片段。
       - 多按一個音 (query 多出) : +1
@@ -59,12 +59,13 @@ def approx_substring_distance(query, target, shifts=(0,), circular=False, skip=0
     shifts   : 嘗試的移調量，回傳最佳的那一個。
     circular : True 時只比音名 (C、D…) 不比八度，差距以 12 為循環。
     用 numpy 一次算完整條 target 與所有 shift。
+    return_end=True 時回傳 (距離, 對到 target 的第幾個音為止 (吃掉幾個音))，用來知道比對到歌的哪裡。
     """
     q = np.asarray(query)
     t = np.asarray(target)
     n, m = len(q), len(t)
     if n == 0 or m == 0:
-        return float(max(n, m))
+        return (float(max(n, m)), 0) if return_end else float(max(n, m))
     sh = np.asarray(shifts)[:, None]
     prev = np.zeros((len(sh), m + 1))
     jj = np.arange(m + 1) * skip
@@ -78,6 +79,8 @@ def approx_substring_distance(query, target, shifts=(0,), circular=False, skip=0
         A[:, 0] = prev[:, 0] + 1
         A[:, 1:] = np.minimum(prev[:, 1:] + 1, prev[:, :-1] + cost)
         prev = np.minimum.accumulate(A - jj, axis=1) + jj   # 加上「漏按」的橫向移動
+    if return_end:
+        return float(prev.min()), int(np.argmin(prev.min(axis=0)))
     return float(prev.min())
 
 
@@ -87,6 +90,7 @@ def load_db(db_path="database.json"):
     for v in db.values():
         v["_n"] = np.asarray(v["notes"])
         v["_i"] = np.asarray(v["intervals"])
+        v["_parts"] = {p: np.asarray(n) for p, n in v.get("parts", {}).items()}   # 多聲部: 每個樂器的旋律
     return db
 
 
@@ -103,16 +107,33 @@ def search_song(user_input_notes, db_path="database.json", mode="pitch", top_k=3
         return [{"error": "輸入的音符太少，請至少輸入 4 個音符"}]
 
     results = []
-    for song, data in db.items():
+    q_int = notes_to_intervals(midi) if mode == "interval" else None
+
+    def distance(target_notes):
+        """回傳 (距離, 分母, 比對到的第一個音和最後一個音在 target_notes 裡的位置)"""
         if mode == "interval":
-            q = notes_to_intervals(midi)
-            dist = approx_substring_distance(q, data["_i"])
-            denom = len(q)
-        else:
-            dist = approx_substring_distance(midi, data["_n"], shifts=range(12), circular=True)
-            denom = len(midi)
+            d, end = approx_substring_distance(q_int, np.diff(target_notes), return_end=True)
+            return d, len(q_int), (max(0, end - len(q_int)), end)           # 吃掉 end 個音程 = 到第 end 個音
+        d, end = approx_substring_distance(midi, target_notes, shifts=range(12), circular=True, return_end=True)
+        return d, len(midi), (max(0, end - len(midi)), max(0, end - 1))
+
+    for song, data in db.items():
+        dist, denom, span = distance(data["_n"])
+        best_part, part_list = None, []
+        for pname, pnotes in data.get("_parts", {}).items():     # 多聲部: 每個樂器各比一次
+            if len(pnotes) < 3:
+                continue
+            d, _, pspan = distance(pnotes)
+            part_list.append({"part": pname, "similarity": round(max(0.0, 1.0 - d / denom) * 100, 1)})
+            if d <= dist:                                         # 平手時，聲部優先於「整體」
+                dist, best_part, span = d, pname, pspan
         sim = max(0.0, 1.0 - dist / denom) * 100
-        results.append({"song": song, "distance": round(dist, 2), "similarity": round(sim, 1)})
+        row = {"song": song, "distance": round(dist, 2), "similarity": round(sim, 1),
+               "match": {"part": best_part, "start_note": int(span[0]), "end_note": int(span[1])}}
+        if part_list:
+            row["part"] = best_part                               # None = 整體最高音 (跨聲部)
+            row["parts"] = sorted(part_list, key=lambda x: -x["similarity"])
+        results.append(row)
     results.sort(key=lambda r: (r["distance"], r["song"]))
     return results[:top_k]
 
