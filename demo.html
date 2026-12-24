@@ -41,6 +41,8 @@
   .oct { margin: 0 0 10px; }
   .oct b { font-variant-numeric: tabular-nums; }
   .subline { font-size: 12px; color: var(--muted); }
+  .partline { font-size: 13px; margin-top: 4px; }
+  .partline b { color: var(--accent); }
 
   /* 音符晶片 */
   .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; margin: 14px 0 0; }
@@ -67,12 +69,18 @@
   .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 4px; overflow: hidden; }
   .bar > i { display: block; height: 100%; background: var(--accent); }
   .pct { text-align: right; font-variant-numeric: tabular-nums; }
+  .listen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .listen button { padding: 3px 12px; font-size: 13px; }
+  .listen button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .listen label { font-size: 13px; }
+  .listen .now { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
 <main>
   <h1>音樂辨識找歌</h1>
   <p class="sub">彈幾個音 (或哼唱 / 彈給麥克風聽)，從曲庫找出最像的歌。</p>
+  <p class="hint" id="db-info" style="margin:-18px 0 22px">曲庫載入中…</p>
 
   <section>
     <h2>鍵盤輸入</h2>
@@ -113,6 +121,7 @@
     <div id="status" class="status">輸入至少 4 個音後會自動搜尋。</div>
     <div id="results"></div>
   </section>
+  <p class="hint">頁面版本：多聲部 + 試聽 v3</p>
 </main>
 
 <script>
@@ -230,10 +239,112 @@ function render() {
 
 function schedule() { clearTimeout(timer); timer = setTimeout(searchKeys, 300); }
 
+/* ---------- 試聽: 後端給音符，瀏覽器自己合成聲音 ---------- */
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+let player = null;        // 目前播放中的 {stop()}
+let playUi = null;        // 目前這次播放對應的按鈕狀態 (哪個按鈕亮著)
+let playToken = 0;        // 每次停止就加 1，載入到一半被停止的播放就不會自己響起來
+
+function stopPlayback() {
+  playToken++;
+  if (player) { player.stop(); player = null; }
+  if (playUi) { playUi.reset(); playUi = null; }
+}
+
+function startVoice(ctx, out, p, when, dur, vel, nodes) {
+  const f = 440 * 2 ** ((p - 69) / 12);
+  const peak = 0.16 * (0.35 + 0.65 * vel / 127) * Math.min(1, 900 / f + 0.25);   // 高音小聲一點
+  const end = when + Math.max(0.08, dur);
+  const g = ctx.createGain(), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+  o1.type = "triangle"; o1.frequency.value = f;
+  o2.type = "sine"; o2.frequency.value = f * 2; g2.gain.value = 0.25;
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.linearRampToValueAtTime(peak, when + 0.008);                 // 起音
+  g.gain.setTargetAtTime(peak * 0.3, when + 0.008, 0.7);              // 像鋼琴一樣慢慢變小聲
+  g.gain.setTargetAtTime(0.0001, end, 0.07);                          // 放開琴鍵
+  o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(out);
+  o1.start(when); o2.start(when); o1.stop(end + 0.5); o2.stop(end + 0.5);
+  nodes.add(o1); o1.onended = () => { nodes.delete(o1); g.disconnect(); g2.disconnect(); };
+  nodes.add(o2); o2.onended = () => nodes.delete(o2);
+}
+
+// 只排接下來 1.5 秒的音符，所以長的曲子也不會一次建立幾千個音
+async function playSong(r, fromFound, onlyPart, ui) {
+  const tok = playToken;
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const ctx = actx;
+  if (ctx.state === "suspended") ctx.resume();                       // iPhone / Safari 要在點擊當下啟動
+  const start = fromFound ? (r.start_sec || 0) : 0;
+  const part = onlyPart && r.playable_part ? `&part=${encodeURIComponent(r.playable_part)}` : "";
+  ui.now.textContent = "載入中…";
+  const data = await callApi(`/api/playback?song=${encodeURIComponent(r.song)}&start=${start}${part}`);
+  if (tok !== playToken) return;                                     // 載入時使用者按了停止
+  if (!data.ok) { const msg = data.error; stopPlayback(); ui.now.textContent = msg; return; }
+  const master = ctx.createGain(); master.gain.value = 1;
+  const comp = ctx.createDynamicsCompressor();                       // 和弦很多時避免爆音
+  master.connect(comp); comp.connect(ctx.destination);
+  const nodes = new Set();
+  const n = data.t.length, t0 = ctx.currentTime + 0.15;
+  let i = 0, stopped = false;
+  const tick = () => {
+    const now = ctx.currentTime - t0;
+    while (i < n && data.t[i] < now + 1.5) {
+      startVoice(ctx, master, data.p[i], Math.max(t0 + data.t[i], ctx.currentTime), data.d[i], data.v[i], nodes);
+      i++;
+    }
+    const pos = start + Math.max(0, now);
+    ui.now.textContent = `播放中 ${mmss(pos)} / ${mmss(data.total)}`;
+    if (i >= n && now > (data.t[n - 1] || 0) + (data.d[n - 1] || 0) + 1.5) stopPlayback();   // 播完了
+  };
+  const timerId = setInterval(tick, 150);
+  const p = {
+    stop() {
+      if (stopped) return; stopped = true;
+      clearInterval(timerId);
+      master.gain.setTargetAtTime(0, ctx.currentTime, 0.03);          // 快速淡出，避免「啪」一聲
+      setTimeout(() => { nodes.forEach(o => { try { o.stop(); } catch (e) {} }); master.disconnect(); comp.disconnect(); }, 200);
+    }
+  };
+  player = p; tick();
+}
+
+function listenBar(r) {
+  const bar = document.createElement("div"); bar.className = "listen";
+  const hasPos = r.start_sec !== undefined;
+  const mk = (text, fromFound) => {
+    const b = document.createElement("button"); b.textContent = text;
+    b.onclick = () => {
+      const wasOn = b.classList.contains("on");
+      stopPlayback();                                                // 先停掉任何正在播的 (含這個按鈕自己)
+      if (wasOn) return;
+      b.classList.add("on"); b.textContent = "■ 停止";
+      ui.active = { b, text }; playUi = ui;
+      playSong(r, fromFound, cb && cb.checked, ui);
+    };
+    return b;
+  };
+  const now = document.createElement("span"); now.className = "now";
+  const ui = {
+    now, active: null,
+    reset() { if (this.active) { this.active.b.classList.remove("on"); this.active.b.textContent = this.active.text; this.active = null; } now.textContent = ""; }
+  };
+  let cb = null;
+  if (hasPos) bar.appendChild(mk(`▶ 從片段開始 (${mmss(r.start_sec)})`, true));
+  bar.appendChild(mk("▶ 從頭開始", false));
+  if (r.playable_part) {
+    const lab = document.createElement("label");
+    cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
+    lab.append(cb, `只播 ${r.playable_part}`); bar.appendChild(lab);
+  }
+  bar.appendChild(now);
+  return bar;
+}
+
 /* ---------- 呼叫後端 ---------- */
 function setStatus(text, err) { const s = $("status"); s.textContent = text; s.className = "status" + (err ? " err" : ""); }
 
 function showResults(list) {
+  stopPlayback();                                                    // 結果換了，舊的試聽停掉
   const box = $("results"); box.replaceChildren();
   list.forEach((r, i) => {
     const row = document.createElement("div"); row.className = "result";
@@ -243,11 +354,17 @@ function showResults(list) {
     const bar = document.createElement("div"); bar.className = "bar";
     const fill = document.createElement("i"); fill.style.width = Math.max(0, Math.min(100, r.similarity)) + "%";
     bar.appendChild(fill); mid.append(name, bar);
-    if (r.position_sec !== undefined) {
-      const sub = document.createElement("div"); sub.className = "subline";
-      const mm = Math.floor(r.position_sec / 60), ss = String(Math.round(r.position_sec % 60)).padStart(2, "0");
-      sub.textContent = `約對到歌曲 ${mm}:${ss} 附近`; mid.appendChild(sub);
+    if (r.parts !== undefined) {                       // 多聲部的曲子: 顯示是哪個樂器
+      const pl = document.createElement("div"); pl.className = "partline";
+      const lead = document.createElement("b"); lead.textContent = r.part ? `聲部：${r.part}` : "合奏 / 跨聲部";
+      pl.append(lead, "　" + r.parts.slice(0, 4).map(x => `${x.part} ${x.similarity}%`).join("、"));
+      mid.appendChild(pl);
     }
+    if (r.start_sec !== undefined) {
+      const sub = document.createElement("div"); sub.className = "subline";
+      sub.textContent = `約對到歌曲 ${mmss(r.start_sec)} 附近`; mid.appendChild(sub);
+    }
+    if (r.playable) mid.appendChild(listenBar(r));
     const pct = document.createElement("div"); pct.className = "pct"; pct.textContent = r.similarity + "%";
     row.append(rank, mid, pct); box.appendChild(row);
   });
@@ -327,6 +444,7 @@ async function decodeToMono(blob) {
 }
 
 async function startRec() {
+  stopPlayback();                                                    // 不然試聽的聲音會被錄進去
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }  // 關掉自動處理，音高比較準
@@ -388,6 +506,12 @@ async function finishRec(blob) {
 
 $("btn-rec").onclick = () => { recording ? stopRec() : startRec(); };
 
+callApi("/api/songs").then(d => {
+  if (!d.ok) { $("db-info").textContent = d.error; return; }
+  const mp = d.songs.filter(s => s.parts && s.parts.length);
+  $("db-info").textContent = `曲庫 ${d.count} 首，其中 ${mp.length} 首有多個聲部` +
+    (mp.length ? `（例如：${mp.slice(0, 3).map(s => s.song).join("、")}）` : "（沒有讀到多聲部曲目，請重跑 build_db.py 並重新啟動 server.py）");
+});
 refreshLabels(); scrollToBase(false); syncKind();
 render();
 </script>

@@ -1,0 +1,376 @@
+setup_library.py 執行記錄 2026-12-16 00:25:10.521581
+=== 1. 加入新下載的 MIDI ===
+  new_midi.zip 解壓完成
+=== 2. 整理既有重奏曲庫檔名 ===
+  重奏曲庫/op76-n1-mids/score-1.mid  ->  重奏曲庫/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – II. Adagio sostenuto.mid
+  重奏曲庫/op76-n1-mids/score-2.mid  ->  重奏曲庫/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – III. Menuetto. Presto.mid
+  重奏曲庫/op76-n1-mids/score-3.mid  ->  重奏曲庫/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – IV. Allegro ma non troppo.mid
+  重奏曲庫/op76-n1-mids/score.mid  ->  重奏曲庫/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – I. Allegro con spirito.mid
+  重奏曲庫/op76-n1-mids/viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – II. Adagio sostenuto（中提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – III. Menuetto. Presto（中提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – IV. Allegro ma non troppo（中提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/viola.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – I. Allegro con spirito（中提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – II. Adagio sostenuto（第一小提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – III. Menuetto. Presto（第一小提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – IV. Allegro ma non troppo（第一小提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violin1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – I. Allegro con spirito（第一小提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – II. Adagio sostenuto（第二小提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – III. Menuetto. Presto（第二小提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – IV. Allegro ma non troppo（第二小提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violin2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – I. Allegro con spirito（第二小提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violoncello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – II. Adagio sostenuto（大提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violoncello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – III. Menuetto. Presto（大提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violoncello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – IV. Allegro ma non troppo（大提琴分譜）.mid
+  重奏曲庫/op76-n1-mids/violoncello.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in G major, Op. 76 No. 1, Hob. III-75 – I. Allegro con spirito（大提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/op76-n1-mids
+  重奏曲庫/op76-n2-mids/score-1.mid  ->  重奏曲庫/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – II. Andante o più tosto allegretto.mid
+  重奏曲庫/op76-n2-mids/score-2.mid  ->  重奏曲庫/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – III. Menuetto. Allegro ma non troppo.mid
+  重奏曲庫/op76-n2-mids/score-3.mid  ->  重奏曲庫/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – IV. Finale. Vivace assai.mid
+  重奏曲庫/op76-n2-mids/score.mid  ->  重奏曲庫/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – I. Allegro.mid
+  重奏曲庫/op76-n2-mids/viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – II. Andante o più tosto allegretto（中提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – III. Menuetto. Allegro ma non troppo（中提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – IV. Finale. Vivace assai（中提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/viola.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – I. Allegro（中提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – II. Andante o più tosto allegretto（第一小提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – III. Menuetto. Allegro ma non troppo（第一小提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – IV. Finale. Vivace assai（第一小提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violin1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – I. Allegro（第一小提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – II. Andante o più tosto allegretto（第二小提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – III. Menuetto. Allegro ma non troppo（第二小提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – IV. Finale. Vivace assai（第二小提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violin2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – I. Allegro（第二小提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violoncello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – II. Andante o più tosto allegretto（大提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violoncello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – III. Menuetto. Allegro ma non troppo（大提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violoncello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – IV. Finale. Vivace assai（大提琴分譜）.mid
+  重奏曲庫/op76-n2-mids/violoncello.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D minor, Op. 76 No. 2, Hob. III-76（Fifths 五度） – I. Allegro（大提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/op76-n2-mids
+  重奏曲庫/op76-n3-mids/score-1.mid  ->  重奏曲庫/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – II. Poco adagio, cantabile.mid
+  重奏曲庫/op76-n3-mids/score-2.mid  ->  重奏曲庫/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – III. Menuetto. Allegro.mid
+  重奏曲庫/op76-n3-mids/score-3.mid  ->  重奏曲庫/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – IV. Finale. Presto.mid
+  重奏曲庫/op76-n3-mids/score.mid  ->  重奏曲庫/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – I. Allegro.mid
+  重奏曲庫/op76-n3-mids/viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – II. Poco adagio, cantabile（中提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – III. Menuetto. Allegro（中提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – IV. Finale. Presto（中提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/viola.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – I. Allegro（中提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – II. Poco adagio, cantabile（第一小提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – III. Menuetto. Allegro（第一小提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – IV. Finale. Presto（第一小提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violin1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – I. Allegro（第一小提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – II. Poco adagio, cantabile（第二小提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – III. Menuetto. Allegro（第二小提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – IV. Finale. Presto（第二小提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violin2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – I. Allegro（第二小提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violoncello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – II. Poco adagio, cantabile（大提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violoncello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – III. Menuetto. Allegro（大提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violoncello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – IV. Finale. Presto（大提琴分譜）.mid
+  重奏曲庫/op76-n3-mids/violoncello.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in C major, Op. 76 No. 3, Hob. III-77（Emperor 皇帝） – I. Allegro（大提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/op76-n3-mids
+  重奏曲庫/op76-n4-mids/score-1.mid  ->  重奏曲庫/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – II. Adagio.mid
+  重奏曲庫/op76-n4-mids/score-2.mid  ->  重奏曲庫/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – III. Menuetto. Allegro.mid
+  重奏曲庫/op76-n4-mids/score-3.mid  ->  重奏曲庫/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – IV. Finale. Allegro ma non troppo.mid
+  重奏曲庫/op76-n4-mids/score.mid  ->  重奏曲庫/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – I. Allegro con spirito.mid
+  重奏曲庫/op76-n4-mids/viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – II. Adagio（中提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – III. Menuetto. Allegro（中提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – IV. Finale. Allegro ma non troppo（中提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/viola.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – I. Allegro con spirito（中提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – II. Adagio（第一小提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – III. Menuetto. Allegro（第一小提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – IV. Finale. Allegro ma non troppo（第一小提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violin1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – I. Allegro con spirito（第一小提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – II. Adagio（第二小提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – III. Menuetto. Allegro（第二小提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – IV. Finale. Allegro ma non troppo（第二小提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violin2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – I. Allegro con spirito（第二小提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violoncello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – II. Adagio（大提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violoncello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – III. Menuetto. Allegro（大提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violoncello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – IV. Finale. Allegro ma non troppo（大提琴分譜）.mid
+  重奏曲庫/op76-n4-mids/violoncello.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in B-flat major, Op. 76 No. 4, Hob. III-78（Sunrise 日出） – I. Allegro con spirito（大提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/op76-n4-mids
+  重奏曲庫/op76-n5-mids/score-1.mid  ->  重奏曲庫/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – II. Largo. Cantabile e mesto.mid
+  重奏曲庫/op76-n5-mids/score-2.mid  ->  重奏曲庫/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – III. Menuetto. Allegro.mid
+  重奏曲庫/op76-n5-mids/score-3.mid  ->  重奏曲庫/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – IV. Finale. Presto.mid
+  重奏曲庫/op76-n5-mids/score.mid  ->  重奏曲庫/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – I. Allegretto.mid
+  重奏曲庫/op76-n5-mids/viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – II. Largo. Cantabile e mesto（中提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – III. Menuetto. Allegro（中提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – IV. Finale. Presto（中提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/viola.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – I. Allegretto（中提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – II. Largo. Cantabile e mesto（第一小提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – III. Menuetto. Allegro（第一小提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – IV. Finale. Presto（第一小提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violin1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – I. Allegretto（第一小提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – II. Largo. Cantabile e mesto（第二小提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – III. Menuetto. Allegro（第二小提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – IV. Finale. Presto（第二小提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violin2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – I. Allegretto（第二小提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violoncello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – II. Largo. Cantabile e mesto（大提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violoncello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – III. Menuetto. Allegro（大提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violoncello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – IV. Finale. Presto（大提琴分譜）.mid
+  重奏曲庫/op76-n5-mids/violoncello.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in D major, Op. 76 No. 5, Hob. III-79 – I. Allegretto（大提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/op76-n5-mids
+  重奏曲庫/op76-n6-mids/score-1.mid  ->  重奏曲庫/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – II. Fantasia. Adagio.mid
+  重奏曲庫/op76-n6-mids/score-2.mid  ->  重奏曲庫/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – III. Menuetto. Presto.mid
+  重奏曲庫/op76-n6-mids/score-3.mid  ->  重奏曲庫/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – IV. Finale. Allegro spiritoso.mid
+  重奏曲庫/op76-n6-mids/score.mid  ->  重奏曲庫/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – I. Allegretto.mid
+  重奏曲庫/op76-n6-mids/viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – II. Fantasia. Adagio（中提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – III. Menuetto. Presto（中提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – IV. Finale. Allegro spiritoso（中提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/viola.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – I. Allegretto（中提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – II. Fantasia. Adagio（第一小提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – III. Menuetto. Presto（第一小提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – IV. Finale. Allegro spiritoso（第一小提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violin1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – I. Allegretto（第一小提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – II. Fantasia. Adagio（第二小提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – III. Menuetto. Presto（第二小提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – IV. Finale. Allegro spiritoso（第二小提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violin2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – I. Allegretto（第二小提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violoncello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – II. Fantasia. Adagio（大提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violoncello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – III. Menuetto. Presto（大提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violoncello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – IV. Finale. Allegro spiritoso（大提琴分譜）.mid
+  重奏曲庫/op76-n6-mids/violoncello.mid  ->  重奏曲庫/_分譜（不建庫）/Haydn – String Quartet in E-flat major, Op. 76 No. 6, Hob. III-80 – I. Allegretto（大提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/op76-n6-mids
+  重奏曲庫/k158-mids/k158-1.mid  ->  重奏曲庫/Mozart – String Quartet No. 5 in F major, K. 158 – II. Andante un poco allegretto.mid
+  重奏曲庫/k158-mids/k158-2.mid  ->  重奏曲庫/Mozart – String Quartet No. 5 in F major, K. 158 – III. Tempo di Minuetto.mid
+  重奏曲庫/k158-mids/k158.mid  ->  重奏曲庫/Mozart – String Quartet No. 5 in F major, K. 158 – I. Allegro.mid
+  移除空資料夾: 重奏曲庫/k158-mids
+  重奏曲庫/k421-mids/k421-cello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – I. Allegro moderato（大提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-cello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – II. Andante（大提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-cello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – III. Menuetto. Allegretto（大提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-cello-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – IV. Allegretto ma non troppo（大提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-score-1.mid  ->  重奏曲庫/Mozart – String Quartet No. 15 in D minor, K. 421 – I. Allegro moderato.mid
+  重奏曲庫/k421-mids/k421-score-2.mid  ->  重奏曲庫/Mozart – String Quartet No. 15 in D minor, K. 421 – II. Andante.mid
+  重奏曲庫/k421-mids/k421-score-3.mid  ->  重奏曲庫/Mozart – String Quartet No. 15 in D minor, K. 421 – III. Menuetto. Allegretto.mid
+  重奏曲庫/k421-mids/k421-score-4.mid  ->  重奏曲庫/Mozart – String Quartet No. 15 in D minor, K. 421 – IV. Allegretto ma non troppo.mid
+  重奏曲庫/k421-mids/k421-viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – I. Allegro moderato（中提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – II. Andante（中提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – III. Menuetto. Allegretto（中提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-viola-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – IV. Allegretto ma non troppo（中提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – I. Allegro moderato（第一小提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – II. Andante（第一小提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – III. Menuetto. Allegretto（第一小提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-violin1-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – IV. Allegretto ma non troppo（第一小提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – I. Allegro moderato（第二小提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – II. Andante（第二小提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – III. Menuetto. Allegretto（第二小提琴分譜）.mid
+  重奏曲庫/k421-mids/k421-violin2-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 15 in D minor, K. 421 – IV. Allegretto ma non troppo（第二小提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/k421-mids
+  重奏曲庫/k428-mids/k428-cello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – I. Allegro non troppo（大提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-cello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – II. Andante con moto（大提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-cello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – III. Menuetto. Vivace（大提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-cello-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – IV. Allegro vivace（大提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-score-1.mid  ->  重奏曲庫/Mozart – String Quartet No. 16 in E-flat major, K. 428 – I. Allegro non troppo.mid
+  重奏曲庫/k428-mids/k428-score-2.mid  ->  重奏曲庫/Mozart – String Quartet No. 16 in E-flat major, K. 428 – II. Andante con moto.mid
+  重奏曲庫/k428-mids/k428-score-3.mid  ->  重奏曲庫/Mozart – String Quartet No. 16 in E-flat major, K. 428 – III. Menuetto. Vivace.mid
+  重奏曲庫/k428-mids/k428-score-4.mid  ->  重奏曲庫/Mozart – String Quartet No. 16 in E-flat major, K. 428 – IV. Allegro vivace.mid
+  重奏曲庫/k428-mids/k428-viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – I. Allegro non troppo（中提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – II. Andante con moto（中提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – III. Menuetto. Vivace（中提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-viola-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – IV. Allegro vivace（中提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – I. Allegro non troppo（第一小提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – II. Andante con moto（第一小提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – III. Menuetto. Vivace（第一小提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-violin1-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – IV. Allegro vivace（第一小提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – I. Allegro non troppo（第二小提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – II. Andante con moto（第二小提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – III. Menuetto. Vivace（第二小提琴分譜）.mid
+  重奏曲庫/k428-mids/k428-violin2-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 16 in E-flat major, K. 428 – IV. Allegro vivace（第二小提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/k428-mids
+  重奏曲庫/k458-mids/k458-cello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – I. Allegro vivace assai（大提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-cello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – II. Menuetto. Moderato（大提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-cello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – III. Adagio（大提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-cello-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – IV. Allegro assai（大提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-score-1.mid  ->  重奏曲庫/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – I. Allegro vivace assai.mid
+  重奏曲庫/k458-mids/k458-score-2.mid  ->  重奏曲庫/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – II. Menuetto. Moderato.mid
+  重奏曲庫/k458-mids/k458-score-3.mid  ->  重奏曲庫/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – III. Adagio.mid
+  重奏曲庫/k458-mids/k458-score-4.mid  ->  重奏曲庫/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – IV. Allegro assai.mid
+  重奏曲庫/k458-mids/k458-viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – I. Allegro vivace assai（中提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – II. Menuetto. Moderato（中提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – III. Adagio（中提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-viola-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – IV. Allegro assai（中提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – I. Allegro vivace assai（第一小提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – II. Menuetto. Moderato（第一小提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – III. Adagio（第一小提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-violin1-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – IV. Allegro assai（第一小提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – I. Allegro vivace assai（第二小提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – II. Menuetto. Moderato（第二小提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – III. Adagio（第二小提琴分譜）.mid
+  重奏曲庫/k458-mids/k458-violin2-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 17 in B-flat major, K. 458（Hunt 狩獵） – IV. Allegro assai（第二小提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/k458-mids
+  重奏曲庫/k464-mids/k464-cello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – I. Allegro（大提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-cello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – II. Menuetto（大提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-cello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – III. Andante（大提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-cello-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – IV. Allegro non troppo（大提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-score-1.mid  ->  重奏曲庫/Mozart – String Quartet No. 18 in A major, K. 464 – I. Allegro.mid
+  重奏曲庫/k464-mids/k464-score-2.mid  ->  重奏曲庫/Mozart – String Quartet No. 18 in A major, K. 464 – II. Menuetto.mid
+  重奏曲庫/k464-mids/k464-score-3.mid  ->  重奏曲庫/Mozart – String Quartet No. 18 in A major, K. 464 – III. Andante.mid
+  重奏曲庫/k464-mids/k464-score-4.mid  ->  重奏曲庫/Mozart – String Quartet No. 18 in A major, K. 464 – IV. Allegro non troppo.mid
+  重奏曲庫/k464-mids/k464-viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – I. Allegro（中提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – II. Menuetto（中提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – III. Andante（中提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-viola-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – IV. Allegro non troppo（中提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – I. Allegro（第一小提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – II. Menuetto（第一小提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – III. Andante（第一小提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-violin1-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – IV. Allegro non troppo（第一小提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – I. Allegro（第二小提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – II. Menuetto（第二小提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – III. Andante（第二小提琴分譜）.mid
+  重奏曲庫/k464-mids/k464-violin2-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 18 in A major, K. 464 – IV. Allegro non troppo（第二小提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/k464-mids
+  重奏曲庫/k465-mids/k465-cello-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – I. Adagio – Allegro（大提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-cello-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – II. Andante cantabile（大提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-cello-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – III. Menuetto. Allegro（大提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-cello-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – IV. Allegro molto（大提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-score-1.mid  ->  重奏曲庫/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – I. Adagio – Allegro.mid
+  重奏曲庫/k465-mids/k465-score-2.mid  ->  重奏曲庫/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – II. Andante cantabile.mid
+  重奏曲庫/k465-mids/k465-score-3.mid  ->  重奏曲庫/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – III. Menuetto. Allegro.mid
+  重奏曲庫/k465-mids/k465-score-4.mid  ->  重奏曲庫/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – IV. Allegro molto.mid
+  重奏曲庫/k465-mids/k465-viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – I. Adagio – Allegro（中提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – II. Andante cantabile（中提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – III. Menuetto. Allegro（中提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-viola-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – IV. Allegro molto（中提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – I. Adagio – Allegro（第一小提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – II. Andante cantabile（第一小提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – III. Menuetto. Allegro（第一小提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-violin1-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – IV. Allegro molto（第一小提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – I. Adagio – Allegro（第二小提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – II. Andante cantabile（第二小提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – III. Menuetto. Allegro（第二小提琴分譜）.mid
+  重奏曲庫/k465-mids/k465-violin2-4.mid  ->  重奏曲庫/_分譜（不建庫）/Mozart – String Quartet No. 19 in C major, K. 465（Dissonance 不協和音） – IV. Allegro molto（第二小提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/k465-mids
+  重奏曲庫/quartet_o131-mids/quartet_o131-1.mid  ->  重奏曲庫/Beethoven – String Quartet No. 14 in C-sharp minor, Op. 131 – II. Allegro molto vivace.mid
+  重奏曲庫/quartet_o131-mids/quartet_o131-2.mid  ->  重奏曲庫/Beethoven – String Quartet No. 14 in C-sharp minor, Op. 131 – III. Allegro moderato.mid
+  重奏曲庫/quartet_o131-mids/quartet_o131-3.mid  ->  重奏曲庫/Beethoven – String Quartet No. 14 in C-sharp minor, Op. 131 – IV. Andante ma non troppo e molto cantabile.mid
+  重奏曲庫/quartet_o131-mids/quartet_o131-4.mid  ->  重奏曲庫/Beethoven – String Quartet No. 14 in C-sharp minor, Op. 131 – V. Presto.mid
+  重奏曲庫/quartet_o131-mids/quartet_o131-5.mid  ->  重奏曲庫/Beethoven – String Quartet No. 14 in C-sharp minor, Op. 131 – VI. Adagio quasi un poco andante.mid
+  重奏曲庫/quartet_o131-mids/quartet_o131-6.mid  ->  重奏曲庫/Beethoven – String Quartet No. 14 in C-sharp minor, Op. 131 – VII. Allegro.mid
+  重奏曲庫/quartet_o131-mids/quartet_o131.mid  ->  重奏曲庫/Beethoven – String Quartet No. 14 in C-sharp minor, Op. 131 – I. Adagio ma non troppo e molto espressivo.mid
+  移除空資料夾: 重奏曲庫/quartet_o131-mids
+  重奏曲庫/MendelssohnOctet-mids/Mendelssohn_Octet_-_Score-1.mid  ->  重奏曲庫/Mendelssohn – String Octet in E-flat major, Op. 20 – II. Andante.mid
+  重奏曲庫/MendelssohnOctet-mids/Mendelssohn_Octet_-_Score-2.mid  ->  重奏曲庫/Mendelssohn – String Octet in E-flat major, Op. 20 – III. Scherzo. Allegro leggierissimo.mid
+  重奏曲庫/MendelssohnOctet-mids/Mendelssohn_Octet_-_Score-3.mid  ->  重奏曲庫/Mendelssohn – String Octet in E-flat major, Op. 20 – IV. Presto.mid
+  重奏曲庫/MendelssohnOctet-mids/Mendelssohn_Octet_-_Score.mid  ->  重奏曲庫/Mendelssohn – String Octet in E-flat major, Op. 20 – I. Allegro moderato ma con fuoco.mid
+  移除空資料夾: 重奏曲庫/MendelssohnOctet-mids
+  重奏曲庫/spring-mids/spring-score-1.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in E major, Op. 8 No. 1, RV 269（Spring 春） – II. Largo e pianissimo sempre.mid
+  重奏曲庫/spring-mids/spring-score-2.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in E major, Op. 8 No. 1, RV 269（Spring 春） – III. Allegro pastorale.mid
+  重奏曲庫/spring-mids/spring-score.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in E major, Op. 8 No. 1, RV 269（Spring 春） – I. Allegro.mid
+  移除空資料夾: 重奏曲庫/spring-mids
+  重奏曲庫/summer-mids/summer-score-1.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in G minor, Op. 8 No. 2, RV 315（Summer 夏） – II. Adagio e piano – Presto e forte.mid
+  重奏曲庫/summer-mids/summer-score-2.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in G minor, Op. 8 No. 2, RV 315（Summer 夏） – III. Presto.mid
+  重奏曲庫/summer-mids/summer-score.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in G minor, Op. 8 No. 2, RV 315（Summer 夏） – I. Allegro non molto.mid
+  移除空資料夾: 重奏曲庫/summer-mids
+  重奏曲庫/autumn-mids/autumn-score-1.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in F major, Op. 8 No. 3, RV 293（Autumn 秋） – II. Adagio molto.mid
+  重奏曲庫/autumn-mids/autumn-score-2.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in F major, Op. 8 No. 3, RV 293（Autumn 秋） – III. Allegro.mid
+  重奏曲庫/autumn-mids/autumn-score.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in F major, Op. 8 No. 3, RV 293（Autumn 秋） – I. Allegro.mid
+  移除空資料夾: 重奏曲庫/autumn-mids
+  重奏曲庫/winter-mids/winter-score-1.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in F minor, Op. 8 No. 4, RV 297（Winter 冬） – II. Largo.mid
+  重奏曲庫/winter-mids/winter-score-2.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in F minor, Op. 8 No. 4, RV 297（Winter 冬） – III. Allegro.mid
+  重奏曲庫/winter-mids/winter-score.mid  ->  重奏曲庫/Vivaldi – Violin Concerto in F minor, Op. 8 No. 4, RV 297（Winter 冬） – I. Allegro non molto.mid
+  移除空資料夾: 重奏曲庫/winter-mids
+  重奏曲庫/rv540-mids/score-1.mid  ->  重奏曲庫/Vivaldi – Concerto for Viola d'amore and Lute in D minor, RV 540 – I. Allegro.mid
+  重奏曲庫/rv540-mids/score-2.mid  ->  重奏曲庫/Vivaldi – Concerto for Viola d'amore and Lute in D minor, RV 540 – II. Largo.mid
+  重奏曲庫/rv540-mids/score-3.mid  ->  重奏曲庫/Vivaldi – Concerto for Viola d'amore and Lute in D minor, RV 540 – III. Allegro.mid
+  移除空資料夾: 重奏曲庫/rv540-mids
+  重奏曲庫/concerto-in-d-minor-mids/continuo-1.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – I. Vivace（通奏低音分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/continuo-2.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – II. Largo ma non tanto（通奏低音分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/continuo-3.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – III. Allegro（通奏低音分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/score-1.mid  ->  重奏曲庫/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – I. Vivace.mid
+  重奏曲庫/concerto-in-d-minor-mids/score-2.mid  ->  重奏曲庫/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – II. Largo ma non tanto.mid
+  重奏曲庫/concerto-in-d-minor-mids/score-3.mid  ->  重奏曲庫/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – III. Allegro.mid
+  重奏曲庫/concerto-in-d-minor-mids/solo_violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – I. Vivace（獨奏小提琴 1 分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/solo_violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – II. Largo ma non tanto（獨奏小提琴 1 分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/solo_violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – III. Allegro（獨奏小提琴 1 分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/solo_violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – I. Vivace（獨奏小提琴 2 分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/solo_violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – II. Largo ma non tanto（獨奏小提琴 2 分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/solo_violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – III. Allegro（獨奏小提琴 2 分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/viola-1.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – I. Vivace（中提琴分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/viola-2.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – II. Largo ma non tanto（中提琴分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/viola-3.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – III. Allegro（中提琴分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/violin1-1.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – I. Vivace（第一小提琴分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/violin1-2.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – II. Largo ma non tanto（第一小提琴分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/violin1-3.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – III. Allegro（第一小提琴分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/violin2-1.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – I. Vivace（第二小提琴分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/violin2-2.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – II. Largo ma non tanto（第二小提琴分譜）.mid
+  重奏曲庫/concerto-in-d-minor-mids/violin2-3.mid  ->  重奏曲庫/_分譜（不建庫）/Bach – Concerto for Two Violins in D minor, BWV 1043（雙小提琴協奏曲） – III. Allegro（第二小提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/concerto-in-d-minor-mids
+  重奏曲庫/02-lamortdase-strings-mids/aasesdeath.mid  ->  重奏曲庫/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 2（Åse’s Death 奧絲之死）.mid
+  重奏曲庫/02-lamortdase-strings-mids/contrabassipart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 2（Åse’s Death 奧絲之死）（低音提琴分譜）.mid
+  重奏曲庫/02-lamortdase-strings-mids/violepart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 2（Åse’s Death 奧絲之死）（中提琴分譜）.mid
+  重奏曲庫/02-lamortdase-strings-mids/violiniIIpart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 2（Åse’s Death 奧絲之死）（第二小提琴分譜）.mid
+  重奏曲庫/02-lamortdase-strings-mids/violiniIpart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 2（Åse’s Death 奧絲之死）（第一小提琴分譜）.mid
+  重奏曲庫/02-lamortdase-strings-mids/violoncellipart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 2（Åse’s Death 奧絲之死）（大提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/02-lamortdase-strings-mids
+  重奏曲庫/03-anitrasdance-mids/anitrasdance.mid  ->  重奏曲庫/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 3（Anitra’s Dance 安妮特拉之舞）.mid
+  重奏曲庫/03-anitrasdance-mids/contrabassipart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 3（Anitra’s Dance 安妮特拉之舞）（低音提琴分譜）.mid
+  重奏曲庫/03-anitrasdance-mids/triangolopart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 3（Anitra’s Dance 安妮特拉之舞）（triangolo 分譜）.mid
+  重奏曲庫/03-anitrasdance-mids/violepart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 3（Anitra’s Dance 安妮特拉之舞）（中提琴分譜）.mid
+  重奏曲庫/03-anitrasdance-mids/violiniIIpart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 3（Anitra’s Dance 安妮特拉之舞）（第二小提琴分譜）.mid
+  重奏曲庫/03-anitrasdance-mids/violiniIpart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 3（Anitra’s Dance 安妮特拉之舞）（第一小提琴分譜）.mid
+  重奏曲庫/03-anitrasdance-mids/violoncellipart.mid  ->  重奏曲庫/_分譜（不建庫）/Grieg – Peer Gynt Suite No. 1, Op. 46 No. 3（Anitra’s Dance 安妮特拉之舞）（大提琴分譜）.mid
+  移除空資料夾: 重奏曲庫/03-anitrasdance-mids
+  重奏曲庫/QuartetOpus18_No4_1.mid  ->  重奏曲庫/Beethoven – String Quartet No. 4 in C minor, Op. 18 No. 4 – I. Allegro ma non tanto.mid
+  重奏曲庫/QuartetOpus18_No4_2.mid  ->  重奏曲庫/Beethoven – String Quartet No. 4 in C minor, Op. 18 No. 4 – II. Andante scherzoso quasi allegretto.mid
+  重奏曲庫/QuartetOpus18_No4_3.mid  ->  重奏曲庫/Beethoven – String Quartet No. 4 in C minor, Op. 18 No. 4 – III. Menuetto. Allegretto.mid
+  重奏曲庫/QuartetOpus18_No4_4.mid  ->  重奏曲庫/Beethoven – String Quartet No. 4 in C minor, Op. 18 No. 4 – IV. Allegro – Prestissimo.mid
+  重奏曲庫/DelDestin.mid  ->  重奏曲庫/Vivaldi – L'Olimpiade, RV 725 – Del destin non vi lagnate（詠嘆調）.mid
+  重奏曲庫/SiamNavi.mid  ->  重奏曲庫/Vivaldi – L'Olimpiade, RV 725 – Siam navi all'onde algenti（詠嘆調）.mid
+=== 3. 整理鋼琴曲庫古典音樂檔名 (流行不動) ===
+  鋼琴曲庫/Bach Johann Sebastian - Fugue 24 B Minor.mid  ->  鋼琴曲庫/Bach – Fugue in B minor, BWV 869（平均律 I No. 24）.mid
+  鋼琴曲庫/Bach Johann Sebastian - Italian Concerto - Presto.mid  ->  鋼琴曲庫/Bach – Italian Concerto in F major, BWV 971 – III. Presto.mid
+  鋼琴曲庫/Bach Johann Sebastian - Toccata and Fugue in D minor, BWV 565.mid  ->  鋼琴曲庫/Bach – Toccata and Fugue in D minor, BWV 565.mid
+  鋼琴曲庫/Beethoven-Moonlight-Sonata.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 14 in C-sharp minor, Op. 27 No. 2（Moonlight 月光）– I. Adagio sostenuto.mid
+  鋼琴曲庫/Beethoven-Opus-57.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 23 in F minor, Op. 57（Appassionata 熱情）.mid
+  鋼琴曲庫/Ludwig van Beethoven - Fur Elise.mid  ->  鋼琴曲庫/Beethoven – Bagatelle in A minor, WoO 59（Für Elise 給愛麗絲）.mid
+  找不到 (可能已改名): 鋼琴曲庫/給愛麗絲 Fur Elise (開頭).mid
+  鋼琴曲庫/LVB_Sonate_02no1_1.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 1 in F minor, Op. 2 No. 1 – I. Allegro.mid
+  鋼琴曲庫/LVB_Sonate_02no1_2.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 1 in F minor, Op. 2 No. 1 – II. Adagio.mid
+  鋼琴曲庫/LVB_Sonate_02no1_3.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 1 in F minor, Op. 2 No. 1 – III. Menuetto. Allegretto.mid
+  鋼琴曲庫/LVB_Sonate_02no1_4.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 1 in F minor, Op. 2 No. 1 – IV. Prestissimo.mid
+  鋼琴曲庫/LVB_Sonate_10no1_1.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 5 in C minor, Op. 10 No. 1 – I. Allegro molto e con brio.mid
+  鋼琴曲庫/LVB_Sonate_10no1_3.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 5 in C minor, Op. 10 No. 1 – III. Finale. Prestissimo.mid
+  鋼琴曲庫/lvb_sonate_10no2_1.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 6 in F major, Op. 10 No. 2 – I. Allegro.mid
+  鋼琴曲庫/lvb_sonate_10no2_2.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 6 in F major, Op. 10 No. 2 – II. Allegretto.mid
+  鋼琴曲庫/lvb_sonate_10no2_3.mid  ->  鋼琴曲庫/Beethoven – Piano Sonata No. 6 in F major, Op. 10 No. 2 – III. Presto.mid
+  鋼琴曲庫/cannon.mid  ->  鋼琴曲庫/Pachelbel – Canon in D major, P. 37（卡農）.mid
+  鋼琴曲庫/Chop-28-1.mid  ->  鋼琴曲庫/Chopin – Prelude in C major, Op. 28 No. 1.mid
+  鋼琴曲庫/Prelude-in-C-Major-Opus-28-Nr-1.mid  ->  鋼琴曲庫/Chopin – Prelude in C major, Op. 28 No. 1（版本 2）.mid
+  鋼琴曲庫/Chop-28-4.mid  ->  鋼琴曲庫/Chopin – Prelude in E minor, Op. 28 No. 4.mid
+  鋼琴曲庫/Chop-28-7.mid  ->  鋼琴曲庫/Chopin – Prelude in A major, Op. 28 No. 7.mid
+  鋼琴曲庫/Chop-28-15.mid  ->  鋼琴曲庫/Chopin – Prelude in D-flat major, Op. 28 No. 15（Raindrop 雨滴）.mid
+  鋼琴曲庫/chopin-ballade1.mid  ->  鋼琴曲庫/Chopin – Ballade No. 1 in G minor, Op. 23.mid
+  鋼琴曲庫/chopin-ballade3.mid  ->  鋼琴曲庫/Chopin – Ballade No. 3 in A-flat major, Op. 47.mid
+  鋼琴曲庫/chopin-etude-op10-no4.mid  ->  鋼琴曲庫/Chopin – Étude in C-sharp minor, Op. 10 No. 4.mid
+  鋼琴曲庫/chopin_fantaisie-impromptu.mid  ->  鋼琴曲庫/Chopin – Fantaisie-Impromptu in C-sharp minor, Op. 66（幻想即興曲）.mid
+  鋼琴曲庫/chopin_nocturne_op9_n2.mid  ->  鋼琴曲庫/Chopin – Nocturne in E-flat major, Op. 9 No. 2.mid
+  鋼琴曲庫/nocturne_in_b-flat_minor.mid  ->  鋼琴曲庫/Chopin – Nocturne in B-flat minor, Op. 9 No. 1.mid
+  鋼琴曲庫/frederic-chopin-nocturne-no20.mid  ->  鋼琴曲庫/Chopin – Nocturne in C-sharp minor, B. 49（遺作夜曲）.mid
+  鋼琴曲庫/Invention-in-C-Major-Nr-1-(Bwv-722).mid  ->  鋼琴曲庫/Bach – Invention No. 1 in C major, BWV 772.mid
+  鋼琴曲庫/k6deest.mid  ->  鋼琴曲庫/Mozart – Piano Sonata in C major (fragment), K. deest.mid
+  鋼琴曲庫/Claude Debussy - La Puerta del Vino.mid  ->  鋼琴曲庫/Debussy – Préludes, Book 2, L. 123 No. 3. La puerta del vino（葡萄酒門）.mid
+  鋼琴曲庫/Claude Debussy - No.24 Feux d'artifice (Fireworks).mid  ->  鋼琴曲庫/Debussy – Préludes, Book 2, L. 123 No. 12. Feux d’artifice（煙火）.mid
+  鋼琴曲庫/Claude Debussy - Petit Suite_ Menuet.mid  ->  鋼琴曲庫/Debussy – Petite Suite, L. 65 No. 3. Menuet（小組曲・小步舞曲）.mid
+  鋼琴曲庫/Claude Debussy - VI. Pour remercier la pluie au matin.mid  ->  鋼琴曲庫/Debussy – Six épigraphes antiques, L. 131 No. 6. Pour remercier la pluie au matin.mid
+  鋼琴曲庫/Debussy Suite Bergamasque 1mov.mid  ->  鋼琴曲庫/Debussy – Suite bergamasque, L. 75 No. 1. Prélude.mid
+  鋼琴曲庫/debussy-clair-de-lune.mid  ->  鋼琴曲庫/Debussy – Suite bergamasque, L. 75 No. 3. Clair de lune（月光）.mid
+  鋼琴曲庫/Dvorak - Symphony No. 2 in B major, Op. 4 B 12 _ II. Poco adagio.mid  ->  鋼琴曲庫/Dvořák – Symphony No. 2 in B-flat major, Op. 4, B. 12 – II. Poco adagio.mid
+  鋼琴曲庫/Edvard Grieg - 'Arietta' op. 12, Nr. 1 aus Lyrische Stucke.mid  ->  鋼琴曲庫/Grieg – Lyric Pieces, Book 1, Op. 12 No. 1. Arietta.mid
+  鋼琴曲庫/edward-elgar-enigma-variations-nimrod-for-piano.mid  ->  鋼琴曲庫/Elgar – Enigma Variations, Op. 36 – Variation IX. Nimrod.mid
+  鋼琴曲庫/Gounod Charles - Ave Maria.mid  ->  鋼琴曲庫/Schubert – Ave Maria, D. 839, Op. 52 No. 6（聖母頌）.mid
+  鋼琴曲庫/Andrea Bocelli - Ave Maria.mid  ->  鋼琴曲庫/Schubert – Ave Maria, D. 839, Op. 52 No. 6（聖母頌，Andrea Bocelli 版）.mid
+  鋼琴曲庫/Gounod Charles - Marche funebre d'une marionnette.mid  ->  鋼琴曲庫/Gounod – Marche funèbre d’une marionnette（木偶葬禮進行曲）.mid
+  鋼琴曲庫/Liszt Paganini Etude n1.mid  ->  鋼琴曲庫/Liszt – Grandes études de Paganini, S. 141 No. 1 in G minor（顫音）.mid
+  鋼琴曲庫/liszt-consolation-no3.mid  ->  鋼琴曲庫/Liszt – Consolation No. 3 in D-flat major, S. 172 No. 3（安慰）.mid
+  鋼琴曲庫/rach-prelude-op3-no2.mid  ->  鋼琴曲庫/Rachmaninoff – Prelude in C-sharp minor, Op. 3 No. 2（鐘聲）.mid
+  鋼琴曲庫/rachmaninoff-vocalise.mid  ->  鋼琴曲庫/Rachmaninoff – Vocalise, Op. 34 No. 14（練聲曲）.mid
+  鋼琴曲庫/SchubertF-D899-3-Impromptu.mid  ->  鋼琴曲庫/Schubert – Impromptu in G-flat major, D. 899 No. 3, Op. 90 No. 3.mid
+  鋼琴曲庫/SchumannOp15No01.mid  ->  鋼琴曲庫/Schumann – Kinderszenen, Op. 15 No. 1. Von fremden Ländern und Menschen（異國與異鄉人）.mid
+  鋼琴曲庫/SchumannOp15No07.mid  ->  鋼琴曲庫/Schumann – Kinderszenen, Op. 15 No. 7. Träumerei（夢幻曲）.mid
+  鋼琴曲庫/Scott Joplin - Lily Queen.mid  ->  鋼琴曲庫/Joplin – Lily Queen (1907).mid
+  鋼琴曲庫/Scott Joplin - Palm Leaf Rag.mid  ->  鋼琴曲庫/Joplin – Palm Leaf Rag (1903).mid
+  鋼琴曲庫/Scott Joplin - Pleasant Moments.mid  ->  鋼琴曲庫/Joplin – Pleasant Moments (1909).mid
+=== 4. 更新 build_db.py ===
+  build_db.py 已更新 (原檔備份為 build_db.py.bak)
+=== 曲庫統計 ===
+  鋼琴曲庫: 579 個 MIDI (不含分譜)
+  重奏曲庫: 332 個 MIDI (不含分譜)
+  小提琴曲庫: 200 個 MIDI (不含分譜)
+  _分譜（不建庫）: 205 個分譜檔 (保留但不進資料庫)
