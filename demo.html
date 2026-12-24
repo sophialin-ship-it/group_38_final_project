@@ -41,6 +41,8 @@
   .oct { margin: 0 0 10px; }
   .oct b { font-variant-numeric: tabular-nums; }
   .subline { font-size: 12px; color: var(--muted); }
+  .partline { font-size: 13px; margin-top: 4px; }
+  .partline b { color: var(--accent); }
 
   /* 音符晶片 */
   .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; margin: 14px 0 0; }
@@ -48,6 +50,13 @@
           padding: 2px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
   .chip.chord { outline: 1px dashed var(--accent); }
   .empty { color: var(--muted); font-size: 14px; }
+
+  /* 麥克風即時音名 */
+  .live { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin: 14px 0 0; min-height: 52px; }
+  .live-note { font-size: 44px; font-weight: 700; line-height: 1; color: var(--accent);
+               min-width: 120px; font-variant-numeric: tabular-nums; }
+  .live-note.idle { color: var(--muted); font-weight: 400; }
+  .live-info { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   button, select { font: inherit; border-radius: 8px; border: 1px solid var(--line);
@@ -67,12 +76,18 @@
   .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 4px; overflow: hidden; }
   .bar > i { display: block; height: 100%; background: var(--accent); }
   .pct { text-align: right; font-variant-numeric: tabular-nums; }
+  .listen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .listen button { padding: 3px 12px; font-size: 13px; }
+  .listen button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .listen label { font-size: 13px; }
+  .listen .now { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
 <main>
   <h1>音樂辨識找歌</h1>
   <p class="sub">彈幾個音 (或哼唱 / 彈給麥克風聽)，從曲庫找出最像的歌。</p>
+  <p class="hint" id="db-info" style="margin:-18px 0 22px">曲庫載入中…</p>
 
   <section>
     <h2>鍵盤輸入</h2>
@@ -97,6 +112,7 @@
     <div class="row">
       <label><input type="radio" name="kind" value="song" checked> 播放歌曲 (有伴奏、和弦)</label>
       <label><input type="radio" name="kind" value="melody"> 單音旋律 (哼唱、單手彈)</label>
+      <label><input type="radio" name="kind" value="fast"> 快速音群 (有連續快速的音，每 0.05 秒讀一次)</label>
     </div>
     <div class="row" style="margin-top:10px">
       <button id="btn-rec" class="primary">開始錄音</button>
@@ -105,6 +121,7 @@
     </div>
     <p class="hint" id="rec-hint"></p>
     <div class="status" id="rec-status"></div>
+    <div class="live"><span class="live-note idle" id="live-note">–</span><span class="live-info" id="live-info">錄音時，這裡會即時顯示聽到的音名</span></div>
     <div class="chips" id="heard"></div>
   </section>
 
@@ -113,6 +130,7 @@
     <div id="status" class="status">輸入至少 4 個音後會自動搜尋。</div>
     <div id="results"></div>
   </section>
+  <p class="hint">頁面版本：多聲部 + 試聽 v5</p>
 </main>
 
 <script>
@@ -230,10 +248,128 @@ function render() {
 
 function schedule() { clearTimeout(timer); timer = setTimeout(searchKeys, 300); }
 
+/* ---------- 試聽: 後端給音符，瀏覽器自己合成聲音 ---------- */
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+let player = null;        // 目前播放中的 {stop()}
+let playUi = null;        // 目前這次播放對應的按鈕狀態 (哪個按鈕亮著)
+let playToken = 0;        // 每次停止就加 1，載入到一半被停止的播放就不會自己響起來
+
+function stopPlayback() {
+  playToken++;
+  if (player) { player.stop(); player = null; }
+  if (playUi) { playUi.reset(); playUi = null; }
+}
+
+function startVoice(ctx, out, p, when, dur, vel, nodes) {
+  const f = 440 * 2 ** ((p - 69) / 12);
+  const low = f < 260;                                               // 低音: 筆電喇叭放不出 100Hz 以下，要靠泛音才聽得到
+  const peak = 0.16 * (0.35 + 0.65 * vel / 127) * Math.min(1, 900 / f + 0.25) * (low ? 1.6 : 1);
+  const end = when + Math.max(0.08, dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.linearRampToValueAtTime(peak, when + 0.008);                 // 起音
+  g.gain.setTargetAtTime(peak * 0.3, when + 0.008, 0.7);              // 像鋼琴一樣慢慢變小聲
+  g.gain.setTargetAtTime(0.0001, end, 0.07);                          // 放開琴鍵
+  g.connect(out);
+  // [倍頻, 音量, 波形]: 低音多加 2 ~ 4 倍頻
+  const layers = low ? [[1, 1, "triangle"], [2, 0.8, "sine"], [3, 0.6, "sine"], [4, 0.4, "sine"]]
+                     : [[1, 1, "triangle"], [2, 0.25, "sine"]];
+  layers.forEach(([m, amp, type], k) => {
+    const o = ctx.createOscillator(), lg = ctx.createGain();
+    o.type = type; o.frequency.value = f * m; lg.gain.value = amp;
+    o.connect(lg); lg.connect(g);
+    o.start(when); o.stop(end + 0.5);
+    nodes.add(o);
+    o.onended = () => { nodes.delete(o); lg.disconnect(); if (k === 0) g.disconnect(); };
+  });
+}
+
+// 只排接下來 1.5 秒的音符，所以長的曲子也不會一次建立幾千個音
+async function playSong(r, fromFound, onlyPart, ui) {
+  const tok = playToken;
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const ctx = actx;
+  // Safari 規定: 一定要在「點擊的當下」啟動聲音。先 resume，再播一個無聲的短音來解鎖
+  const resumed = ctx.state === "running" ? Promise.resolve() : ctx.resume();
+  try {
+    const src = ctx.createBufferSource(); src.buffer = ctx.createBuffer(1, 1, 22050);
+    src.connect(ctx.destination); src.start(0);
+  } catch (e) { /* 不影響 */ }
+  const start = fromFound ? (r.start_sec || 0) : 0;
+  const part = onlyPart && r.playable_part ? `&part=${encodeURIComponent(r.playable_part)}` : "";
+  ui.now.textContent = "載入中…";
+  const data = await callApi(`/api/playback?song=${encodeURIComponent(r.song)}&start=${start}${part}`);
+  try { await resumed; } catch (e) { /* 下面會檢查狀態 */ }
+  if (tok !== playToken) return;                                     // 載入時使用者按了停止
+  if (!data.ok) { const msg = data.error; stopPlayback(); ui.now.textContent = msg; return; }
+  const master = ctx.createGain(); master.gain.value = 1;
+  const comp = ctx.createDynamicsCompressor();                       // 和弦很多時避免爆音
+  master.connect(comp); comp.connect(ctx.destination);
+  const nodes = new Set();
+  const n = data.t.length, t0 = ctx.currentTime + 0.15, wall0 = performance.now();
+  let i = 0, stopped = false;
+  const tick = () => {
+    const now = ctx.currentTime - t0;
+    while (i < n && data.t[i] < now + 1.5) {
+      startVoice(ctx, master, data.p[i], Math.max(t0 + data.t[i], ctx.currentTime), data.d[i], data.v[i], nodes);
+      i++;
+    }
+    const pos = start + Math.max(0, now);
+    ui.now.textContent = `播放中 ${mmss(pos)} / ${mmss(data.total)}`;
+    if (performance.now() - wall0 > 1200 && ctx.currentTime < 0.3) {   // 瀏覽器沒有讓聲音開始跑
+      ui.now.textContent = `瀏覽器擋住了聲音 (狀態: ${ctx.state})。請檢查網站的自動播放設定、分頁有沒有被靜音`;
+    }
+    if (i >= n && now > (data.t[n - 1] || 0) + (data.d[n - 1] || 0) + 1.5) stopPlayback();   // 播完了
+  };
+  const timerId = setInterval(tick, 150);
+  const p = {
+    stop() {
+      if (stopped) return; stopped = true;
+      clearInterval(timerId);
+      master.gain.setTargetAtTime(0, ctx.currentTime, 0.03);          // 快速淡出，避免「啪」一聲
+      setTimeout(() => { nodes.forEach(o => { try { o.stop(); } catch (e) {} }); master.disconnect(); comp.disconnect(); }, 200);
+    }
+  };
+  player = p; tick();
+}
+
+function listenBar(r) {
+  const bar = document.createElement("div"); bar.className = "listen";
+  const hasPos = r.start_sec !== undefined;
+  const mk = (text, fromFound) => {
+    const b = document.createElement("button"); b.textContent = text;
+    b.onclick = () => {
+      const wasOn = b.classList.contains("on");
+      stopPlayback();                                                // 先停掉任何正在播的 (含這個按鈕自己)
+      if (wasOn) return;
+      b.classList.add("on"); b.textContent = "■ 停止";
+      ui.active = { b, text }; playUi = ui;
+      playSong(r, fromFound, cb && cb.checked, ui);
+    };
+    return b;
+  };
+  const now = document.createElement("span"); now.className = "now";
+  const ui = {
+    now, active: null,
+    reset() { if (this.active) { this.active.b.classList.remove("on"); this.active.b.textContent = this.active.text; this.active = null; } now.textContent = ""; }
+  };
+  let cb = null;
+  if (hasPos) bar.appendChild(mk(`▶ 從片段開始 (${mmss(r.start_sec)})`, true));
+  bar.appendChild(mk("▶ 從頭開始", false));
+  if (r.playable_part) {
+    const lab = document.createElement("label");
+    cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = true;
+    lab.append(cb, `只播 ${r.playable_part}`); bar.appendChild(lab);
+  }
+  bar.appendChild(now);
+  return bar;
+}
+
 /* ---------- 呼叫後端 ---------- */
 function setStatus(text, err) { const s = $("status"); s.textContent = text; s.className = "status" + (err ? " err" : ""); }
 
 function showResults(list) {
+  stopPlayback();                                                    // 結果換了，舊的試聽停掉
   const box = $("results"); box.replaceChildren();
   list.forEach((r, i) => {
     const row = document.createElement("div"); row.className = "result";
@@ -243,11 +379,17 @@ function showResults(list) {
     const bar = document.createElement("div"); bar.className = "bar";
     const fill = document.createElement("i"); fill.style.width = Math.max(0, Math.min(100, r.similarity)) + "%";
     bar.appendChild(fill); mid.append(name, bar);
-    if (r.position_sec !== undefined) {
-      const sub = document.createElement("div"); sub.className = "subline";
-      const mm = Math.floor(r.position_sec / 60), ss = String(Math.round(r.position_sec % 60)).padStart(2, "0");
-      sub.textContent = `約對到歌曲 ${mm}:${ss} 附近`; mid.appendChild(sub);
+    if (r.parts !== undefined) {                       // 多聲部的曲子: 顯示是哪個樂器
+      const pl = document.createElement("div"); pl.className = "partline";
+      const lead = document.createElement("b"); lead.textContent = r.part ? `聲部：${r.part}` : "合奏 / 跨聲部";
+      pl.append(lead, "　" + r.parts.slice(0, 4).map(x => `${x.part} ${x.similarity}%`).join("、"));
+      mid.appendChild(pl);
     }
+    if (r.start_sec !== undefined) {
+      const sub = document.createElement("div"); sub.className = "subline";
+      sub.textContent = `約對到歌曲 ${mmss(r.start_sec)} 附近`; mid.appendChild(sub);
+    }
+    if (r.playable) mid.appendChild(listenBar(r));
     const pct = document.createElement("div"); pct.className = "pct"; pct.textContent = r.similarity + "%";
     row.append(rank, mid, pct); box.appendChild(row);
   });
@@ -297,11 +439,132 @@ document.addEventListener("keydown", e => {
 
 /* ---------- 麥克風 ---------- */
 let rec = null, stream = null, countdown = null;
+
+/* 即時音名: 錄音的同時，在瀏覽器裡抓目前的音高，顯示音名、頻率、偏差，並讓琴鍵跟著亮。
+   這只是畫面回饋；真正拿去比對的還是錄完後送給後端的那段錄音。 */
+let monCtx = null, monTimer = null, litKey = null, liveNotes = [];
+const MAX_LIVE_NOTES = 100;                     // 後端一次最多收 100 個音
+// 一般模式: 每 0.03 秒讀一次，連續 5 次 (約 0.15 秒) 同一個音才算一個音
+// 快速音群: 每 0.05 秒讀一次，只要讀到一次「很清楚」的音 (音高清晰度 >= minClarity) 就算一個音，
+//           安靜 0.05 秒就切開，而且同一個音重複彈時，音量突然變大會算新的一個音。
+//           漏音太多 (哼唱聲音不夠清楚) 可以把 minClarity 調低，雜音太多就調高
+const LIVE_CFG = {
+  normal: { interval: 30, stable: 5, gap: 3, onset: false },
+  fast:   { interval: 50, stable: 1, gap: 1, onset: true, minClarity: 0.9 }
+};
+
+// 正規化自相關 (NSDF) 音高偵測: 回傳 {hz, clarity}，沒有明確音高回傳 null
+function detectPitchHz(buf, sr) {
+  const n = buf.length;
+  const P = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) P[i + 1] = P[i] + buf[i] * buf[i];
+  if (Math.sqrt(P[n] / n) < 0.01) return null;                    // 太小聲
+  const minLag = Math.max(2, Math.floor(sr / 1100));
+  const maxLag = Math.min(Math.floor(sr / 75), (n >> 1) - 2);
+  const nsdf = new Float64Array(maxLag + 2);
+  for (let t = minLag - 1; t <= maxLag + 1; t++) {
+    let r = 0;
+    for (let i = 0; i < n - t; i++) r += buf[i] * buf[i + t];
+    const m = P[n - t] + (P[n] - P[t]);
+    nsdf[t] = m > 0 ? 2 * r / m : 0;
+  }
+  const peaks = [];
+  for (let t = minLag; t <= maxLag; t++) {
+    if (nsdf[t] > 0.3 && nsdf[t] > nsdf[t - 1] && nsdf[t] >= nsdf[t + 1]) peaks.push(t);
+  }
+  if (!peaks.length) return null;
+  let best = 0;
+  for (const t of peaks) best = Math.max(best, nsdf[t]);
+  if (best < 0.8) return null;                                    // 不夠像週期波 (雜音、說話)
+  const t = peaks.find(k => nsdf[k] >= 0.9 * best);               // 取最短週期的主峰，避免抓到低八度
+  const a = nsdf[t - 1], b = nsdf[t], c = nsdf[t + 1], d = a - 2 * b + c;
+  const shift = d !== 0 ? 0.5 * (a - c) / d : 0;
+  return { hz: sr / (t + shift), clarity: b };
+}
+
+function setLit(m) {
+  if (litKey === m) return;
+  if (litKey != null && keyEls[litKey]) keyEls[litKey].classList.remove("down");
+  litKey = m;
+  if (m != null && keyEls[m]) keyEls[m].classList.add("down");
+}
+
+function showLive(m, hz, cents) {
+  const note = $("live-note"), info = $("live-info");
+  if (m == null) {
+    note.textContent = "–"; note.classList.add("idle");
+    info.textContent = recording ? "沒有聽到明確的音…" : "錄音時，這裡會即時顯示聽到的音名";
+    setLit(null); return;
+  }
+  note.textContent = nm(m); note.classList.remove("idle");
+  info.textContent = `${hz.toFixed(1)} Hz　${cents > 0 ? "+" : ""}${cents} 音分` +
+    (recKind() === "song" ? "　(播放歌曲模式只顯示目前最明顯的音，僅供參考)" :
+     recKind() === "fast" ? "　(快速音群模式：每 0.05 秒讀一次)" : "");
+  setLit(m);
+}
+
+// 處理一個 frame: 更新狀態 st，回傳 {m, hz, cents, added, cleared}
+// st = {midi, run, gap, prevRms, added}；added = 這個 frame 讓音名列多了一個音
+function liveStep(st, buf, sr, cfg) {
+  let e = 0;
+  for (let i = 0; i < buf.length; i++) e += buf[i] * buf[i];
+  const rms = Math.sqrt(e / buf.length);
+  const r = detectPitchHz(buf, sr);
+  const out = { m: null, hz: 0, cents: 0, added: false, cleared: false };
+  if (!r || r.hz < 75 || r.hz > 1100) {
+    st.prevRms = rms;
+    if (++st.gap >= cfg.gap) { st.midi = null; st.run = 0; out.cleared = true; }    // 安靜一小段: 下一個同音算新的音
+    return out;
+  }
+  st.gap = 0;
+  const exact = 69 + 12 * Math.log2(r.hz / 440), m = Math.round(exact);
+  out.m = m; out.hz = r.hz; out.cents = Math.round((exact - m) * 100);
+  if (m === st.midi) st.run++; else { st.midi = m; st.run = 1; st.added = false; }
+  if (!st.added && st.run >= cfg.stable && r.clarity >= (cfg.minClarity || 0)) { out.added = true; st.added = true; }
+  else if (cfg.onset && st.run > cfg.stable && rms > 0.02 && rms > st.prevRms * 1.8) out.added = true;   // 同一個音重複彈
+  st.prevRms = rms;
+  return out;
+}
+
+function addLiveNote(m) {
+  liveNotes.push(m);
+  $("heard").appendChild(chip(nm(m), false));
+  if (liveNotes.length >= MAX_LIVE_NOTES) stopRec();           // 到達上限，自動停止並搜尋
+}
+
+function startLive(strm) {
+  stopLive();
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    monCtx = new AC();
+    if (monCtx.state === "suspended") monCtx.resume();
+    const an = monCtx.createAnalyser();
+    an.fftSize = 2048;                                            // 約 0.043 秒，剛好接得上每 0.05 秒讀一次
+    monCtx.createMediaStreamSource(strm).connect(an);             // 不接到喇叭，避免回授
+    const buf = new Float32Array(an.fftSize), sr = monCtx.sampleRate;
+    const cfg = recKind() === "fast" ? LIVE_CFG.fast : LIVE_CFG.normal;
+    const st = { midi: null, run: 0, gap: 0, prevRms: 0, added: false };
+    monTimer = setInterval(() => {
+      an.getFloatTimeDomainData(buf);
+      const o = liveStep(st, buf, sr, cfg);
+      if (o.m != null) showLive(o.m, o.hz, o.cents);
+      else if (o.cleared) showLive(null);
+      if (o.added) addLiveNote(o.m);
+    }, cfg.interval);
+  } catch (e) { /* 即時顯示失敗不影響錄音和比對 */ }
+}
+
+function stopLive() {
+  clearInterval(monTimer); monTimer = null;
+  if (monCtx) { monCtx.close().catch(() => {}); monCtx = null; }
+  setLit(null);
+}
 const recStatus = t => { $("rec-status").textContent = t; };
 const recKind = () => document.querySelector('input[name="kind"]:checked').value;
 const HINTS = {
   song: "播放歌曲：用另一個裝置 (或電腦) 播放，喇叭音量適中、麥克風靠近喇叭，環境安靜，錄 10 秒以上，不用從歌曲開頭開始。",
-  melody: "單音旋律：一次一個音，每個音清楚分開 (哼唱或單手彈)，比對會自動處理高低八度。"
+  melody: "單音旋律：一次一個音，每個音清楚分開 (哼唱或單手彈)，比對會自動處理高低八度。",
+  fast: "快速音群：適合有連續快速音 (快速音階、裝飾音) 的單音旋律。每 0.05 秒讀一次音高，一個音持續約 0.1 秒就會記下來；請一次只彈/唱一個音，音量大小要清楚。錄音結束後，直接用畫面上讀到的音名去搜尋 (最多 100 個音)。"
 };
 function syncKind() {
   const k = recKind();
@@ -327,6 +590,7 @@ async function decodeToMono(blob) {
 }
 
 async function startRec() {
+  stopPlayback();                                                    // 不然試聽的聲音會被錄進去
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }  // 關掉自動處理，音高比較準
@@ -341,6 +605,9 @@ async function startRec() {
   rec.onstop = () => finishRec(new Blob(chunks, { type: rec.mimeType }));
   rec.start();
   recording = true;
+  $("heard").replaceChildren();
+  liveNotes = [];
+  startLive(stream);
   $("btn-rec").textContent = "停止錄音";
   let left = secs;
   recStatus(`錄音中… 還剩 ${left} 秒，請彈奏或哼唱，每個音清楚分開`);
@@ -352,16 +619,30 @@ async function startRec() {
 
 function stopRec() {
   clearInterval(countdown);
+  stopLive();
   if (rec && rec.state !== "inactive") rec.stop();
   if (stream) stream.getTracks().forEach(t => t.stop());
 }
 
 async function finishRec(blob) {
   recording = false;
+  showLive(null);
   $("btn-rec").textContent = "開始錄音";
   recStatus("分析中…");
-  $("heard").replaceChildren();
   try {
+    if (recKind() === "fast") {                                  // 快速音群: 用畫面上讀到的音搜尋
+      const n = liveNotes.length;
+      if (n < 4) { recStatus(`只讀到 ${n} 個音，至少要 4 個音才能搜尋。請靠近麥克風、大聲一點，音與音要分清楚。`); return; }
+      const d = await callApi("/api/search", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ notes: liveNotes, mode: "pitch", top_k: 5 })
+      });
+      if (!d.ok) { recStatus(d.error); return; }
+      recStatus(`每 0.05 秒讀一次，共讀到 ${n} 個音` + (n >= MAX_LIVE_NOTES ? "，已達 100 個音上限" : ""));
+      setStatus(`依麥克風讀到的 ${d.notes.length} 個音比對的結果`);
+      showResults(d.results);
+      return;
+    }
     const { mono, sr } = await decodeToMono(blob);
     const kind = recKind();
     const poly = $("poly").checked ? 1 : 0;
@@ -376,6 +657,7 @@ async function finishRec(blob) {
       setStatus("依錄音的和聲變化比對的結果");
     } else {
       recStatus(`偵測到 ${data.notes.length} 個音：${quiet}`);
+      $("heard").replaceChildren();                          // 換成後端實際拿去比對的音
       data.note_names.forEach(n => $("heard").appendChild(chip(n, false)));
       setStatus(`依麥克風偵測的 ${data.notes.length} 個音比對的結果`);
       if (data.warning) recStatus(data.warning);
@@ -388,6 +670,12 @@ async function finishRec(blob) {
 
 $("btn-rec").onclick = () => { recording ? stopRec() : startRec(); };
 
+callApi("/api/songs").then(d => {
+  if (!d.ok) { $("db-info").textContent = d.error; return; }
+  const mp = d.songs.filter(s => s.parts && s.parts.length);
+  $("db-info").textContent = `曲庫 ${d.count} 首，其中 ${mp.length} 首有多個聲部` +
+    (mp.length ? `（例如：${mp.slice(0, 3).map(s => s.song).join("、")}）` : "（沒有讀到多聲部曲目，請重跑 build_db.py 並重新啟動 server.py）");
+});
 refreshLabels(); scrollToBase(false); syncKind();
 render();
 </script>

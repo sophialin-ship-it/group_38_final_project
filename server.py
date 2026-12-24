@@ -12,6 +12,7 @@ from flask import Flask, jsonify, request, send_from_directory
 from matcher import load_db, search_song, note_names_to_midi
 from audio_input import audio_to_notes
 from chroma import audio_to_chroma, search_chroma, load_chroma_db, load_parts_chroma, chroma_file_ok
+from robust_chroma import search_chroma_robust
 from playback import Playback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -165,7 +166,7 @@ def api_search_audio():
             Q = Q[loud[0]: loud[-1] + 1]                          # 去掉開頭和結尾的靜音
         if len(Q) < 10 or not np.any(Q):
             return soft_fail("錄音太短或太小聲，播放歌曲請至少錄 8 秒")
-        found = search_chroma(Q, CHROMA, top_k=top_k, parts_db=PARTS)
+        found = search_chroma_robust(Q, CHROMA, top_k=top_k, parts_db=PARTS)   # 不怕換調、不怕速度不同
         results = []
         for r in found:
             row = {"song": r["song"],
@@ -173,7 +174,8 @@ def api_search_audio():
                    "cost": r["cost"],
                    "start_sec": r["start_sec"], "end_sec": r["end_sec"],   # 錄音對到歌曲的哪一段 (秒)
                    "position_sec": r["start_sec"],                          # 舊欄位，同 start_sec
-                   "playable": playable(r["song"])}
+                   "playable": playable(r["song"]),
+                   "tempo": r["tempo"], "transpose": r["transpose"]}       # 錄音速度是曲庫的幾倍 / 比曲庫高幾個半音
             if "parts" in r:                                        # 多聲部: 是哪個樂器 (None = 合奏)
                 row["part"], row["parts"] = r["part"], r["parts"]
                 row["playable_part"] = r["part"]
