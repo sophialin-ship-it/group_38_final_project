@@ -30,8 +30,8 @@ if os.path.exists(_chroma_path) and not chroma_file_ok(_chroma_path):
     print("[警告] " + CHROMA_WARNING)
     CHROMA, PARTS = {}, {}
 elif os.path.exists(_chroma_path):
-    CHROMA = load_chroma_db(_chroma_path)
-    PARTS = load_parts_chroma(_chroma_path)       # 多聲部曲子: {歌名: {聲部名: chroma}}
+    CHROMA = load_chroma_db(_chroma_path, lazy=True)      # int8 載入，記憶體約 1/4 (Render 免費方案只有 512MB)
+    PARTS = load_parts_chroma(_chroma_path, lazy=True)       # 多聲部曲子: {歌名: {聲部名: chroma}}
 else:
     CHROMA, PARTS = {}, {}
 _playback_path = os.path.join(HERE, "playback.npz")

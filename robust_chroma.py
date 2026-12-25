@@ -8,7 +8,7 @@
 """
 import numpy as np
 from numpy.lib.stride_tricks import as_strided
-from chroma import dtw_align, FPS, _unit, PART_BIAS
+from chroma import dtw_align, FPS, _unit, PART_BIAS, as_f32
 
 SCALES = (0.6, 0.8, 1.0, 1.3, 1.7)   # 錄音速度 / 曲庫速度 (大於 1 = 錄音比較快)
 
@@ -37,7 +37,7 @@ _DS_CACHE = {}
 def _song_ds(name, S):
     key = (name, id(S))
     if key not in _DS_CACHE:
-        _DS_CACHE[key] = _down(S)
+        _DS_CACHE[key] = _down(as_f32(S))
     return _DS_CACHE[key]
 
 

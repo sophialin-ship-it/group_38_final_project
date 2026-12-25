@@ -165,6 +165,7 @@ def dtw_align(Q, S, pen=0.35):
     找 S 裡「任何一段」，使 Q 與它對齊的平均成本最小。速度差在 0.5 ~ 2 倍之內都容許。
     回傳 (平均成本, 對到的結束格, 對到的起始格, 每個結束位置的成本陣列)。成本 0 = 完全一樣，越小越像。
     """
+    S = as_f32(S)
     n, m = len(Q), len(S)
     if n < 2 or m < 3:
         return 1.0, 0, 0, np.ones(max(m, 1))
@@ -249,6 +250,11 @@ def _dequant(a):
     return a.astype(np.float32) / 127.0 if a.dtype == np.int8 else a
 
 
+def as_f32(S):
+    """曲庫陣列可能是 int8 (lazy=True 載入，省記憶體)；要計算時才轉成 float32，結果和一開始就轉完全一樣"""
+    return S.astype(np.float32) / 127.0 if S.dtype == np.int8 else S
+
+
 def save_chroma_db(path, chroma_db, parts_db=None):
     """chroma_db: {歌名: 陣列}；parts_db: {歌名: {聲部名: 陣列}} (多聲部的曲子才有)"""
     names = list(chroma_db.keys())
@@ -271,17 +277,20 @@ def chroma_file_ok(path):
         return False
 
 
-def load_chroma_db(path):
+def load_chroma_db(path, lazy=False):
+    """lazy=True: 陣列維持 int8，記憶體約 1/4 (部署到 512MB 的免費主機用)"""
     z = np.load(path, allow_pickle=False)
-    return {str(n): _dequant(z[f"c{i}"]) for i, n in enumerate(z["names"])}
+    f = (lambda a: a) if lazy else _dequant
+    return {str(n): f(z[f"c{i}"]) for i, n in enumerate(z["names"])}
 
 
-def load_parts_chroma(path):
-    """-> {歌名: {聲部名: 陣列}}，沒有多聲部資料就回傳空字典"""
+def load_parts_chroma(path, lazy=False):
+    """-> {歌名: {聲部名: 陣列}}，沒有多聲部資料就回傳空字典。lazy=True 同 load_chroma_db"""
     z = np.load(path, allow_pickle=False)
+    f = (lambda a: a) if lazy else _dequant
     out = {}
     if "pnames" in z.files:
         for i, key in enumerate(z["pnames"]):
             song, part = str(key).split(_SEP, 1)
-            out.setdefault(song, {})[part] = _dequant(z[f"p{i}"])
+            out.setdefault(song, {})[part] = f(z[f"p{i}"])
     return out
