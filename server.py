@@ -31,7 +31,13 @@ if os.path.exists(_chroma_path) and not chroma_file_ok(_chroma_path):
     CHROMA, PARTS = {}, {}
 elif os.path.exists(_chroma_path):
     CHROMA = load_chroma_db(_chroma_path, lazy=True)      # int8 載入，記憶體約 1/4 (Render 免費方案只有 512MB)
-    PARTS = load_parts_chroma(_chroma_path, lazy=True)       # 多聲部曲子: {歌名: {聲部名: chroma}}
+    # LOW_MEMORY=1 (Render 免費方案只有 512MB): 不載入多聲部資料。啟動約 470 MB -> 約 240 MB，
+    # 代價是重奏、合奏曲只比整首歌，不再單獨比對每個聲部。
+    if os.environ.get("LOW_MEMORY") == "1":
+        PARTS = {}
+        print("[低記憶體模式] 不載入多聲部資料")
+    else:
+        PARTS = load_parts_chroma(_chroma_path, lazy=True)       # 多聲部曲子: {歌名: {聲部名: chroma}}
 else:
     CHROMA, PARTS = {}, {}
 INDEX = ChromaIndex(CHROMA, PARTS) if CHROMA else None     # 兩階段搜尋用的索引 (啟動時建一次)
