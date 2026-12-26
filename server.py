@@ -5,6 +5,7 @@
 
 API 說明請看 API.md
 """
+import gc
 import os
 import numpy as np
 from flask import Flask, jsonify, request, send_from_directory
@@ -31,9 +32,9 @@ if os.path.exists(_chroma_path) and not chroma_file_ok(_chroma_path):
     CHROMA, PARTS = {}, {}
 elif os.path.exists(_chroma_path):
     CHROMA = load_chroma_db(_chroma_path, lazy=True)      # int8 載入，記憶體約 1/4 (Render 免費方案只有 512MB)
-    # LOW_MEMORY=1 (Render 免費方案只有 512MB): 不載入多聲部資料。啟動約 470 MB -> 約 240 MB，
-    # 代價是重奏、合奏曲只比整首歌，不再單獨比對每個聲部。
-    if os.environ.get("LOW_MEMORY") == "1":
+    # 只要沒有明確設定 LOW_MEMORY=0，就預設使用低記憶體模式 (不載入多聲部資料)
+    # 啟動約 470 MB -> 約 240 MB，代價是重奏、合奏曲只比整首歌，不再單獨比對每個聲部。
+    if os.environ.get("LOW_MEMORY", "1") == "1":
         PARTS = {}
         print("[低記憶體模式] 不載入多聲部資料")
     else:
@@ -47,6 +48,8 @@ try:
 except Exception as e:                                # 檔案壞掉或不是這個版本
     print(f"[警告] 讀不到 playback.npz ({e})，試聽功能停用，請重新執行 python3 build_db.py")
     PLAYBACK = None
+
+gc.collect()   # 強制釋放啟動載入過程中產生的暫存記憶體
 
 NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
@@ -160,7 +163,7 @@ def api_search_audio():
     raw = request.get_data()
     if len(raw) < sr:      # 少於 0.5 秒 (16-bit = 2 bytes/sample)
         return bad_request("錄音太短 (至少 0.5 秒)")
-    y = np.frombuffer(raw[: len(raw) // 2 * 2], dtype="<i2").astype(np.float64) / 32768.0
+    y = np.frombuffer(raw[: len(raw) // 2 * 2], dtype="<i2").astype(np.float32) / np.float32(32768.0)
     seconds = round(len(y) / sr, 1)
     peak = round(float(np.max(np.abs(y))), 3)
 
