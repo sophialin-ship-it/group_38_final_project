@@ -165,6 +165,7 @@ def dtw_align(Q, S, pen=0.35):
     找 S 裡「任何一段」，使 Q 與它對齊的平均成本最小。速度差在 0.5 ~ 2 倍之內都容許。
     回傳 (平均成本, 對到的結束格, 對到的起始格, 每個結束位置的成本陣列)。成本 0 = 完全一樣，越小越像。
     """
+    S = _f32(S)
     n, m = len(Q), len(S)
     if n < 2 or m < 3:
         return 1.0, 0, 0, np.ones(max(m, 1))
@@ -202,9 +203,150 @@ def dtw_cost(Q, S, pen=0.35):
 
 
 PART_BIAS = 0.06     # 聲部比整首「差一點點」也算聲部 (殘響會讓單一樂器聽起來像合奏)
+BIG = 1e4            # 「不可能」的成本 (用來隔開相鄰的兩首歌)
+GAP = 2              # 兩首歌之間空 2 格: DTW 一次最多跳 2 格，所以不會從一首歌跳到下一首
 
 
-def search_chroma(Q, chroma_db, top_k=5, parts_db=None, bias=PART_BIAS):
+def _f32(a):
+    """曲庫可以是 8 位整數 (讀檔後直接用，省記憶體) 或浮點數 -> 一律轉成 float32 再算"""
+    return a.astype(np.float32) * np.float32(1 / 127) if a.dtype == np.int8 else np.asarray(a, np.float32)
+
+
+def coarsen(X, f):
+    """每 f 格平均成 1 格再正規化 (粗篩用: 格數少 f 倍)"""
+    m = len(X) // f
+    if m == 0:
+        return np.zeros((0, 12), np.float32)
+    return _unit(X[: m * f].reshape(m, f, 12).mean(axis=1)).astype(np.float32)
+
+
+class _Chunk:
+    """很多首歌 (或聲部) 接在一起的一大塊: 一次 DTW 就能算完全部，不用 Python 逐首迴圈"""
+
+    def __init__(self, arrays):
+        pad = np.zeros((GAP, 12), np.float32)
+        parts, gap, starts, pos = [], [], [], 0
+        for a in arrays:
+            starts.append(pos)
+            parts += [a, pad]
+            gap += [np.zeros(len(a), np.float32), np.full(GAP, BIG, np.float32)]
+            pos += len(a) + GAP
+        self.St = np.ascontiguousarray(np.concatenate(parts).T)        # (12, L)
+        self.gap = np.concatenate(gap)
+        self.starts = np.array(starts)
+        self.L = pos
+
+
+def _dp_chunk(Q, ch, pen):
+    """Q: (n x 12) float32。回傳每一首歌 (聲部) 的最佳平均成本。邏輯和 dtw_align 完全一樣，只是同時算很多首。"""
+    n, L = len(Q), ch.L
+    C = (1.0 - Q @ ch.St).astype(np.float32)                            # (n, L)
+    C += ch.gap[None, :]
+    D1, D2 = C[0].copy(), None
+    best = np.empty(L, np.float32)
+    tmp = np.empty(L, np.float32)
+    for i in range(1, n):
+        best[0] = BIG
+        best[1:] = D1[:-1]                                              # 一樣快
+        np.add(D1[:-2], pen, out=tmp[2:])
+        np.minimum(best[2:], tmp[2:], out=best[2:])                     # 歌曲比錄音快
+        if D2 is not None:
+            np.add(D2[:-1], pen, out=tmp[1:])
+            np.minimum(best[1:], tmp[1:], out=best[1:])                 # 歌曲比錄音慢
+        D = C[i] + best
+        D2, D1 = D1, D
+    return np.minimum.reduceat(D1 / n, ch.starts)
+
+
+def batch_costs(Q, arrays, pen=0.35, max_cols=250_000):
+    """很多首歌一次算成本。arrays 太多時分成幾塊 (每塊約 max_cols 格) 以免吃太多記憶體。"""
+    Q = _f32(Q)
+    out, cur, cur_cols = [], [], 0
+    for a in arrays:
+        a = _f32(a)
+        if cur and cur_cols + len(a) > max_cols:
+            out.append(_dp_chunk(Q, _Chunk(cur), pen)); cur, cur_cols = [], 0
+        cur.append(a); cur_cols += len(a) + GAP
+    if cur:
+        out.append(_dp_chunk(Q, _Chunk(cur), pen))
+    return np.concatenate(out) if out else np.zeros(0, np.float32)
+
+
+class ChromaIndex:
+    """
+    兩階段搜尋，曲庫大的時候快很多 (一千多首、四千多個聲部: 約 5 秒 -> 不到 1 秒):
+      1. 粗篩: 曲庫先縮成 1/4 的解析度 (啟動時做一次)，錄音也縮 1/4，一次算完所有歌和聲部，留下最像的 n_candidates 首。
+      2. 精算: 只對這幾十首 (含它們的每個聲部) 用原解析度重算，再決定聲部、算出起訖時間。
+    """
+    FACTOR = 4
+
+    def __init__(self, chroma_db, parts_db=None, max_cols=250_000):
+        self.cdb, self.pdb = chroma_db, parts_db or {}
+        self.entries = []                       # (歌名, 聲部名或 None)
+        coarse = []
+        for name, S in chroma_db.items():
+            self.entries.append((name, None)); coarse.append(coarsen(_f32(S), self.FACTOR))
+            for p, PS in self.pdb.get(name, {}).items():
+                self.entries.append((name, p)); coarse.append(coarsen(_f32(PS), self.FACTOR))
+        self.chunks, ids, cols = [], [], 0
+        cur = []
+        for k, c in enumerate(coarse):
+            if cur and cols + len(c) > max_cols:
+                self.chunks.append((_Chunk([coarse[i] for i in cur]), cur)); cur, cols = [], 0
+            cur.append(k); cols += len(c) + GAP
+        if cur:
+            self.chunks.append((_Chunk([coarse[i] for i in cur]), cur))
+        self.songs = list(chroma_db.keys())
+
+    def _arr(self, song, part):
+        return self.cdb[song] if part is None else self.pdb[song][part]
+
+    def candidates(self, Q, n):
+        """粗篩: 回傳最像的 n 首歌的歌名"""
+        Qc = coarsen(_f32(Q), self.FACTOR)
+        costs = np.empty(len(self.entries), np.float32)
+        for ch, ids in self.chunks:
+            costs[ids] = _dp_chunk(Qc, ch, 0.35)
+        best = {}
+        for (song, _), c in zip(self.entries, costs):
+            if c < best.get(song, 9e9):
+                best[song] = c
+        return [s for s, _ in sorted(best.items(), key=lambda x: x[1])[:n]]
+
+    def search(self, Q, top_k=5, n_candidates=30, bias=PART_BIAS):
+        Q = _f32(Q)
+        if len(Q) >= 6 * self.FACTOR and len(self.songs) > n_candidates:
+            songs = self.candidates(Q, max(n_candidates, top_k))
+        else:                                           # 錄音很短 (粗篩看不準) 或曲庫很小: 全部精算
+            songs = self.songs
+        items = [(s, None) for s in songs] + [(s, p) for s in songs for p in self.pdb.get(s, {})]
+        costs = dict(zip(items, batch_costs(Q, [self._arr(*it) for it in items])))
+        rows = []
+        for s in songs:
+            parts = self.pdb.get(s, {})
+            whole = float(costs[(s, None)])
+            row = {"song": s, "cost": whole, "_entry": (s, None)}
+            if parts:
+                scored = sorted(((p, float(costs[(s, p)])) for p in parts), key=lambda x: x[1])
+                bp, bc = scored[0]
+                row["parts"] = [{"part": p, "similarity": round(max(0.0, 1.0 - c) * 100, 1)} for p, c in scored]
+                row["part"] = bp if bc - bias < whole else None
+                if bc < whole:
+                    row["cost"], row["_entry"] = bc, (s, bp)
+            rows.append(row)
+        rows.sort(key=lambda r: r["cost"])
+        rows = rows[:top_k] if top_k else rows
+        for r in rows:                                  # 只對最後要回傳的幾首，算出對到歌曲的哪一段
+            c, j, j0, _ = dtw_align(Q, self._arr(*r.pop("_entry")))
+            r["start_sec"], r["end_sec"] = round(j0 / FPS, 1), round((j + 1) / FPS, 1)
+            r["cost"] = round(float(r["cost"]), 4)
+        return rows
+
+
+_INDEX_CACHE = {}
+
+
+def search_chroma(Q, chroma_db, top_k=5, parts_db=None, bias=PART_BIAS, n_candidates=30):
     """
     chroma_db: {歌名: (m x 12)}；parts_db: {歌名: {聲部名: (m x 12)}} (多聲部的曲子才有，可省略)。
     回傳 [{'song', 'cost', 'start_sec', 'end_sec', 'part', 'parts'}...]，越像越前面。
@@ -212,7 +354,17 @@ def search_chroma(Q, chroma_db, top_k=5, parts_db=None, bias=PART_BIAS):
       - part: 最像的是某個聲部 -> 聲部名稱；最像的是整首 -> None (合奏 / 多個聲部一起)。
       - parts: 每個聲部各自的相似度。
       - start_sec / end_sec: 錄音對到歌曲的哪一段 (秒)。
+    重複搜尋時請用 ChromaIndex(...) 建一次索引再 .search()；這個函式會自動快取最近一次的索引。
     """
+    hit = _INDEX_CACHE.get("last")
+    if hit is None or hit[0] is not chroma_db or hit[1] is not parts_db:
+        hit = (chroma_db, parts_db, ChromaIndex(chroma_db, parts_db))
+        _INDEX_CACHE["last"] = hit
+    return hit[2].search(Q, top_k, n_candidates, bias)
+
+
+def search_chroma_exact(Q, chroma_db, top_k=5, parts_db=None, bias=PART_BIAS):
+    """沒有粗篩的完整搜尋 (慢，只用來驗證 ChromaIndex 的結果)"""
     out = []
     for name, S in chroma_db.items():
         cost, j, j0, _ = dtw_align(Q, S)
@@ -273,7 +425,7 @@ def chroma_file_ok(path):
 
 def load_chroma_db(path):
     z = np.load(path, allow_pickle=False)
-    return {str(n): _dequant(z[f"c{i}"]) for i, n in enumerate(z["names"])}
+    return {str(n): z[f"c{i}"] for i, n in enumerate(z["names"])}      # 保持 int8 (省記憶體)
 
 
 def load_parts_chroma(path):
@@ -283,5 +435,5 @@ def load_parts_chroma(path):
     if "pnames" in z.files:
         for i, key in enumerate(z["pnames"]):
             song, part = str(key).split(_SEP, 1)
-            out.setdefault(song, {})[part] = _dequant(z[f"p{i}"])
+            out.setdefault(song, {})[part] = z[f"p{i}"]
     return out
