@@ -437,3 +437,17 @@ def load_parts_chroma(path):
             song, part = str(key).split(_SEP, 1)
             out.setdefault(song, {})[part] = z[f"p{i}"]
     return out
+
+
+# ---- 相容組員的寫法 (他們呼叫 load_*(path, lazy=True) 和 as_f32) ----
+as_f32 = _f32
+_load_chroma_db_impl = load_chroma_db
+_load_parts_chroma_impl = load_parts_chroma
+
+
+def load_chroma_db(path, lazy=False):
+    return _load_chroma_db_impl(path)
+
+
+def load_parts_chroma(path, lazy=False):
+    return _load_parts_chroma_impl(path)

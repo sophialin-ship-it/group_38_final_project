@@ -4,5 +4,8 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements-web.txt
-    startCommand: gunicorn server:app --workers 2 --threads 4 --timeout 120
+    startCommand: gunicorn server:app --workers 1 --threads 4 --timeout 120
     healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.11
